@@ -7,7 +7,7 @@
 schema: v1
 name: mesub-skills
 version: 0.1.0
-description: Skills that teach an AI coding agent to add Solana subscriptions to an app with @mesub/node and @mesub/react.
+description: Skills that teach an AI coding agent to add Solana subscriptions and one-time sales to an app with @mesub/node and @mesub/react.
 repository: https://github.com/Mesub-io/skills
 # Base of every docs fallback. One line to change when the docs move.
 docs_url: https://docs.mesub.io
@@ -33,7 +33,7 @@ groups:
     description: From an empty project to a first paying subscriber.
   - id: build
     title: Build the integration
-    description: Gate access, take subscriptions and receive events.
+    description: Gate access, take subscriptions, sell access once and receive events.
   - id: verify
     title: Test and debug
     description: Test an integration and diagnose what answers wrong.
@@ -59,7 +59,7 @@ skills:
     status: experimental
     issue: 3
     docs: /docs/access
-    description: Gate a route or a page on a plan with the guards and hasAccess, and answer 402 and 503 correctly.
+    description: Gate a route or a page on a plan or an access with the guards and hasAccess, for subscribers and buyers alike, and answer 402 and 503 correctly.
     version: 0.1.0
     rule: "gate on the server; an error is never \"not subscribed\""
   - id: mesub-subscribe-and-manage
@@ -70,6 +70,14 @@ skills:
     description: The wallet side with @mesub/react, the server routes it calls, and subscribing from the server.
     version: 0.1.0
     rule: "the widget subscribes; never hand-make that flow"
+  - id: mesub-sell-access
+    group: build
+    status: experimental
+    issue: 100
+    docs: /docs/access
+    description: Sell access once, for life or as a pass, with offers and checkout links, and gate it with the same slug as a plan.
+    version: 0.1.0
+    rule: "a checkout link per customer, from the verified session"
   - id: mesub-webhooks
     group: build
     status: experimental

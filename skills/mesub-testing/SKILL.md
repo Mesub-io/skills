@@ -20,7 +20,7 @@ This skill writes tests that prove a Mesub integration behaves: who gets in, who
 ## Do not use this skill when
 
 - The project has no Mesub code yet: the setup comes before its tests.
-- The task is to write or fix a guard, the routes or a handler, not to test them.
+- The task is writing or fixing a guard, the routes or a handler.
 - The task is to check a deployed integration against the real Mesub: no fake can.
 
 ## Core guidance
@@ -65,7 +65,7 @@ Copy an asset, then adapt the lines marked `ADAPT`.
 ### Rules that keep a test honest
 
 - **Never mock `@mesub/node`, a guard, `hasAccess` or `webhooks.verify`.** Why: the test then checks the mock, and passes on a route open to everybody.
-- **Never import the fake from code that ships, nor branch on the test environment around a guard or a signature.** The fake grants whatever it is told.
+- **Never import the fake from shipped code, nor branch on the test environment around a guard or a signature.** The fake grants whatever it is told.
 - **The test hands in who is signed in, never through a header the test invented.** Why: a shipped `customer` trusting `x-test-user` lets anyone be any subscriber.
 - **No real API key or signing secret in a test, a test env file or CI.** The fake has its own (`fake.apiKey`, `fake.webhookSecret`). Never write or show either value.
 - **Grant under the name the app uses.** A customer granted by wallet is not found by `external_id`.
@@ -97,6 +97,7 @@ This skill works alone: never assume another is installed. A task outside it: na
 - `mesub-quickstart`: never ask for the API key; `customer` from the verified session.
 - `mesub-gate-access`: gate on the server; an error is never "not subscribed".
 - `mesub-subscribe-and-manage`: the widget subscribes; never hand-make that flow.
+- `mesub-sell-access`: a checkout link per customer, from the verified session.
 - `mesub-webhooks`: verify the raw body's signature; deduplicate on the event id.
 - `mesub-errors`: branch on `apiCode`, never a message; never loop on `retryable`.
 - `mesub-mcp`: ask before any change; never an API key.
@@ -105,13 +106,13 @@ This skill works alone: never assume another is installed. A task outside it: na
 ## References
 
 - `references/fake-mesub.md`: everything the testing entry exports, with defaults.
-- `references/seams.md`: handing the fake's client and the signed-in user to the app.
-- `references/cases.md`: every case of a paid route and the widget routes, fake timers.
+- `references/seams.md`: giving the app the fake's client and the signed-in user.
+- `references/cases.md`: every case of a paid route and the widget routes.
 - `references/webhooks.md`: signed test deliveries and the cases to send.
-- `references/subscribing.md`: subscriptions, payments and their refusals in the fake.
+- `references/subscribing.md`: subscriptions, payments, refusals in the fake.
 - `references/limits.md`: what no test against the fake proves.
 - `references/docs.md`: the docs page behind this skill.
-- `references/kit-directory.md`: every skill of the kit, its install and docs.
+- `references/kit-directory.md`: every skill, its install and docs.
 
 ## Assets
 
@@ -123,8 +124,8 @@ This skill works alone: never assume another is installed. A task outside it: na
 
 ## Scripts
 
-- `scripts/check-tests.mjs`: reports whether tests use the fake, mock the SDK, leak the fake or a test door into shipped code, hold a key, and which cases are missing. Read-only, shows no key.
+- `scripts/check-tests.mjs`: reports whether tests use the fake, mock the SDK, leak the fake or a test door into shipped code, hold a key, and which cases are missing. Read-only, no key shown.
 
 ## Checks
 
-- `checks/verification.md`: the runbook before saying the work is done.
+- `checks/verification.md`: the runbook before saying it is done.

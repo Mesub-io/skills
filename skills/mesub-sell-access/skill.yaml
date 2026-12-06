@@ -1,0 +1,38 @@
+schema: v1
+id: mesub-sell-access
+version: 0.1.0
+title: Mesub Sell Access
+description: "Sell access once, for life or as a pass, with offers and checkout links, and gate it with the same slug as a plan."
+# The artefacts and topics this skill owns. No other skill may list the same one.
+owns:
+  - one-time offers, lifetime or pass, and a plan's offer variants
+  - accesses, the slug that groups plans and offers
+  - checkout links for a customer, and what the buyer pays
+  - purchases, their statuses, and the purchase.paid and purchase.canceled events
+  - never paying twice, and extending a pass
+  - the tier's caps on offers and purchases
+use_when:
+  - an app must sell lifetime access or a pass, alone or beside a plan
+  - a plan must also be sold once, as a pass or for life
+  - a buy button must send a signed-in customer to pay once
+  - a buyer has no access, or is told they already have it
+  - a screen must show whether access comes from a subscription or a purchase
+do_not_use_when:
+  - the project has no Mesub code yet and the package, the API key and the client are still to set up
+  - the task is a recurring payment or the subscribe window
+  - the task is the guards in depth, the outage fallback or the cache
+  - the task is the webhook endpoint itself, its signature and retries
+  - the task is writing tests against a fake Mesub
+# Shipped skills this one hands off to. `pnpm render` writes the hand-off block from it.
+delegates_to:
+  - mesub-gate-access
+  - mesub-webhooks
+# Which of @mesub/node and @mesub/react this skill makes the agent use.
+packages:
+  - "@mesub/node"
+# The docs pages this skill is written from, as paths in the docs repository.
+sources:
+  - src/docs/access.mdx
+  - src/docs/webhooks.mdx
+  - src/reference/introduction.mdx
+  - public/openapi.json

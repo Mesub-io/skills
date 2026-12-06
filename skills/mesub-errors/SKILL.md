@@ -1,7 +1,7 @@
 ---
 name: mesub-errors
 description: Use this skill when a Mesub call, route or payment fails and the cause must be found and fixed, even if the user just says "subscribe throws a 409" or "why was this customer not charged". Covers MesubError (code, apiCode, retryable, retryAfter), MesubSubmitError, the API's error codes (insufficient_sol included), request_id, the reason_code of a submit or confirm, late_reason, stop_reason, end_reason, closable, an attempt's outcome and reason.
-compatibility: A project that already uses @mesub/node. Check what is installed in node_modules/@mesub/node/package.json.
+compatibility: A project already using @mesub/node (check node_modules/@mesub/node/package.json).
 license: Apache-2.0
 ---
 
@@ -92,6 +92,7 @@ This skill works alone: never assume another is installed. A task outside it: na
 - `mesub-quickstart`: never ask for the API key; `customer` from the verified session.
 - `mesub-gate-access`: gate on the server; an error is never "not subscribed".
 - `mesub-subscribe-and-manage`: the widget subscribes; never hand-make that flow.
+- `mesub-sell-access`: a checkout link per customer, from the verified session.
 - `mesub-webhooks`: verify the raw body's signature; deduplicate on the event id.
 - `mesub-testing`: never mock `@mesub/node`: a seam and `FakeMesub`.
 - `mesub-mcp`: ask before any change; never an API key.
@@ -100,17 +101,17 @@ This skill works alone: never assume another is installed. A task outside it: na
 ## References
 
 - `references/where-it-failed.md`: what a guard, the widget routes and the widget each answer.
-- `references/sdk-errors.md`: `MesubError` and `MesubSubmitError` field by field, and what the SDK already retried.
+- `references/sdk-errors.md`: `MesubError`, `MesubSubmitError`, and what the SDK already retried.
 - `references/api-error-codes.md`: the API's error codes, `request_id`, whether to wait, the fix.
 - `references/reasons.md`: `reason_code`, `late_reason`, `stop_reason`, `end_reason`, `closable`, statuses that are not failures.
 - `references/attempts.md`: an attempt's `outcome` and every `reason`, by whose doing it is.
 - `references/docs.md`: the docs pages behind this skill.
-- `references/kit-directory.md`: every skill of the kit, its install and docs.
+- `references/kit-directory.md`: every skill, its install and docs.
 
 ## Assets
 
-- `assets/mesub-failure.ts`: sorts a thrown value into wait, refused or broken integration; a safe answer for the browser.
-- `assets/settle-submit.ts`: a submit that says landed, expired, not landed or unknown, and the read that follows.
+- `assets/mesub-failure.ts`: sorts a thrown value: wait, refused or broken; a safe answer for the browser.
+- `assets/settle-submit.ts`: a submit read as landed, expired, not landed or unknown, then the read.
 - `assets/read-attempt.ts`: whose doing an attempt is, and whether it spent a retry.
 - `assets/error-handler.ts`: the app's last handler, Express and Next: logs, 503 to wait, 500 to fix.
 
@@ -120,4 +121,4 @@ This skill works alone: never assume another is installed. A task outside it: na
 
 ## Checks
 
-- `checks/verification.md`: the runbook before saying the work is done.
+- `checks/verification.md`: the runbook before saying it is done.

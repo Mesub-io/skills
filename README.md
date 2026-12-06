@@ -1,18 +1,19 @@
 # Mesub skills
 
-A kit of skills that teach an AI coding agent to add Solana subscriptions to an app with `@mesub/node` and `@mesub/react`. Each skill is one folder in the open [Agent Skills](https://agentskills.io/specification) format: the same folder for every agent, installed one at a time or all together.
+A kit of skills that teach an AI coding agent to add Solana subscriptions and one-time sales to an app with `@mesub/node` and `@mesub/react`. Each skill is one folder in the open [Agent Skills](https://agentskills.io/specification) format: the same folder for every agent, installed one at a time or all together.
 
 ## Skills
 
 <!-- skills:start -->
 <!-- Rendered from catalog.yaml by `pnpm render`. Do not edit. -->
-7 of 7 skills are installable today. A skill marked coming cannot be installed yet.
+8 of 8 skills are installable today. A skill marked coming cannot be installed yet.
 
 | Group | Skill | Territory | Status | Fallback |
 |---|---|---|---|---|
 | Get started | [`mesub-quickstart`](skills/mesub-quickstart) | From an empty project to a first paying subscriber, on Express, Next.js or NestJS, and the directory of the kit. | experimental 0.1.0 | [docs](https://docs.mesub.io/docs/quickstart) |
-| Build the integration | [`mesub-gate-access`](skills/mesub-gate-access) | Gate a route or a page on a plan with the guards and hasAccess, and answer 402 and 503 correctly. | experimental 0.1.0 | [docs](https://docs.mesub.io/docs/access) |
+| Build the integration | [`mesub-gate-access`](skills/mesub-gate-access) | Gate a route or a page on a plan or an access with the guards and hasAccess, for subscribers and buyers alike, and answer 402 and 503 correctly. | experimental 0.1.0 | [docs](https://docs.mesub.io/docs/access) |
 | Build the integration | [`mesub-subscribe-and-manage`](skills/mesub-subscribe-and-manage) | The wallet side with @mesub/react, the server routes it calls, and subscribing from the server. | experimental 0.1.0 | [docs](https://docs.mesub.io/docs/subscribe) |
+| Build the integration | [`mesub-sell-access`](skills/mesub-sell-access) | Sell access once, for life or as a pass, with offers and checkout links, and gate it with the same slug as a plan. | experimental 0.1.0 | [docs](https://docs.mesub.io/docs/access) |
 | Build the integration | [`mesub-webhooks`](skills/mesub-webhooks) | Receive Mesub's events, verify the signature, deduplicate and handle retries. | experimental 0.1.0 | [docs](https://docs.mesub.io/docs/webhooks) |
 | Test and debug | [`mesub-testing`](skills/mesub-testing) | Test an integration without touching the chain with @mesub/node/testing. | experimental 0.1.0 | [docs](https://docs.mesub.io/docs/testing) |
 | Test and debug | [`mesub-errors`](skills/mesub-errors) | Diagnose a failure from an error code, a reason or an attempt's outcome, and fix it. | experimental 0.1.0 | [docs](https://docs.mesub.io/reference/errors) |
