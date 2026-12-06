@@ -8,7 +8,7 @@ owns:
   - one-time offers, lifetime or pass, and a plan's offer variants
   - accesses, the slug that groups plans and offers
   - checkout links for a customer, and what the buyer pays
-  - purchases, their statuses, and the purchase.paid and purchase.canceled events
+  - purchases, their statuses, and the purchase.paid event
   - never paying twice, and extending a pass
   - the tier's caps on offers and purchases
 use_when:

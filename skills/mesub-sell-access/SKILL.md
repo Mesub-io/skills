@@ -1,6 +1,6 @@
 ---
 name: mesub-sell-access
-description: Use this skill when an app must sell access once, for life or as a pass of some days, paid on Solana, even if the user just says "let people buy lifetime access", "sell a 30 day pass" or "a one-time payment instead of a subscription". Covers offers (POST /v1/offers, a plan's variants), accesses and their slug, a checkout link per customer, purchase.paid and purchase.canceled, hasAccess with source and access_until, never paying twice, the network fee and the tier caps on offers and purchases.
+description: Use this skill when an app must sell access once, for life or as a pass of some days, paid on Solana, even if the user just says "let people buy lifetime access", "sell a 30 day pass" or "a one-time payment instead of a subscription". Covers offers (POST /v1/offers, a plan's variants), accesses and their slug, a checkout link per customer, purchase.paid, hasAccess with source and access_until, never paying twice, the network fee and the tier caps on offers and purchases.
 compatibility: Node 22 or later, with @mesub/node set up on the server (check package.json and node_modules/@mesub/node/package.json) and MESUB_API_KEY in the server's environment. Offers and checkout links are plain HTTP calls to the Mesub API unless the installed SDK has a method for them.
 license: Apache-2.0
 ---
@@ -36,7 +36,7 @@ This skill makes an agent sell access once: an offer for life or for some days, 
 
 - An **access** is what a customer gets under one slug (`pro`). It groups plans and offers.
 - An **offer** sells that access once: `lifetime`, or a `pass` of `access_days` days.
-- A **purchase** is one customer buying one offer: `open`, then `paid` (or `canceled`, or `expired` when abandoned).
+- A **purchase** is one customer buying one offer: `open`, then `paid` (or `expired` when abandoned for 30 minutes).
 - `hasAccess(customer, 'pro')` answers yes for an active subscription to a plan of `pro` or a paid purchase of an offer of `pro`. One call, never two.
 
 ### Make the offer
