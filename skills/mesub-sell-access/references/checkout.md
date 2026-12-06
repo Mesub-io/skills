@@ -17,7 +17,7 @@ The answer is the purchase, `open`, with `url`, its checkout page: redirect the 
 - **One receipt or two.** Given `email`, Mesub mails the buyer a receipt once paid. A thank-you mail of the app's own on `purchase.paid` makes two: leave `email` out to send only the app's.
 
 - **Asking again is safe.** For the same customer, email and URLs, Mesub hands back their open purchase rather than a new one. Make the link when the buyer clicks, not ahead.
-- **The link never expires.** It always opens and always lets the buyer pay. An open purchase abandoned for a day is closed (`expired`) behind the scenes, with no event: the link then opens a fresh one for the same offer.
+- **The link never expires.** It always opens and always lets the buyer pay. An open purchase abandoned for 30 minutes is closed (`expired`) behind the scenes, with no event: the link then opens a fresh one for the same offer. A payment that lands after that still pays the expired purchase.
 - **The page shows no `external_id` and no email in clear.**
 - **An offer that is not `active` takes no purchase.** Check the offer before showing a buy button.
 
@@ -38,7 +38,7 @@ The answer is the purchase, `open`, with `url`, its checkout page: redirect the 
 | Field | What it says |
 |---|---|
 | `id` | The purchase's id |
-| `status` | `open`, `paid`, `expired` or `canceled`. Mesub may add one: keep a default branch |
+| `status` | `open`, `paid` or `expired`. Mesub may add one: keep a default branch |
 | `offer_id` | The offer it buys |
 | `slug` | The slug of the offer's access: what `hasAccess` answers for |
 | `external_id`, `email` | As given when the link was made |
@@ -53,14 +53,13 @@ The answer is the purchase, `open`, with `url`, its checkout page: redirect the 
 
 ## The events
 
-Two, signed and retried like every Mesub webhook. An endpoint receives only the events it subscribed to: tick them in the dashboard.
+One, signed and retried like every Mesub webhook. An endpoint receives only the events it subscribed to: tick it in the dashboard.
 
 | Event | When | `data` |
 |---|---|---|
 | `purchase.paid` | The transaction is final with the exact amount. Sent once per purchase | The purchase, `paid` |
-| `purchase.canceled` | The merchant canceled it before it was paid. Nothing was paid, no access given | The purchase, `canceled` |
 
-`detail` is empty on both, and a purchase event carries no `sequence`: a purchase tells one event. No event is sent for an abandoned purchase.
+`detail` is empty, and a purchase event carries no `sequence`: a purchase tells one event. No event is sent for an abandoned purchase.
 
 **`@mesub/node` 0.1.7 cannot read purchase events.** `mesub.webhooks.verify` checks the signature, then reads `data` as a subscription, and throws `unexpected` on a purchase. Until a release whose README or changelog names `purchase.paid`, verify purchase deliveries by hand, as the webhooks reference describes (`references/docs.md`): an HMAC-SHA256 of `webhook-id.webhook-timestamp.body`, keyed with the bytes of the secret after `whsec_` decoded from base64, compared in constant time with each `v1,` signature of `webhook-signature`, and a timestamp within 5 minutes. Then parse the raw body yourself. Upgrade once such a release ships. Never answer 500 on an event the handler cannot parse: Mesub retries for three days, then disables the endpoint, and its subscription events stop with it. Log it and answer 2xx.
 
@@ -69,8 +68,6 @@ Two, signed and retried like every Mesub webhook. An endpoint receives only the 
 switch (event.type) {
     case 'purchase.paid':
         await onPaid(event.data); // ADAPT: a receipt, provisioning, an email. Not the gate.
-        break;
-    case 'purchase.canceled':
         break;
     default:
         break; // Mesub adds events: ignore the ones you do not handle.
@@ -84,6 +81,6 @@ The gate never reads these: it asks `hasAccess`, which already knows.
 | Code | Status | When |
 |---|---|---|
 | `offer_not_found` | 404 | No offer of the project under that id |
-| `purchase_in_flight` | 409, retryable | A payment of the purchase was sent and has no outcome yet: it cannot be canceled. Retry in a minute |
+| `purchase_in_flight` | 409, retryable | A payment of the purchase was sent and has no outcome yet: nothing more is built. Retry in a minute |
 | `purchase_held` | 409 | A payment landed but is held for Mesub to look at |
-| `purchase_paid` | 409 | A paid purchase is never canceled |
+| `purchase_paid` | 409 | The purchase is paid already: nothing more is built |
