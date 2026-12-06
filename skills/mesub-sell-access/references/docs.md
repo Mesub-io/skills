@@ -4,8 +4,11 @@ This skill holds what selling access once needs. The docs hold the rest, and the
 
 | Page | Read it for |
 |---|---|
+| [Offers](https://docs.mesub.io/docs/offers) | Accesses, offers, a plan's variants, statuses and caps |
+| [Checkout links](https://docs.mesub.io/docs/checkout) | The link per customer, what the buyer pays, purchases |
 | [Check access](https://docs.mesub.io/docs/access) | The access check, the guards and the answer, for plans and offers alike |
 | [Webhooks](https://docs.mesub.io/docs/webhooks) | Receiving events: the signature, retries, which events an endpoint gets |
+| [Webhook events](https://docs.mesub.io/reference/webhooks/overview) | The signature check by hand: headers, HMAC, timestamp |
 | [API reference](https://docs.mesub.io/reference/introduction) | The base URL, the API key header, `Mesub-Version`, and every route of offers, accesses and checkouts |
 
 - If a page cannot be read, say so and work from the installed package: `node_modules/@mesub/node/README.md` and its type declarations. Do not guess what a page said.

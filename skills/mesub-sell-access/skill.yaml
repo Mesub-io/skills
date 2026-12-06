@@ -32,7 +32,10 @@ packages:
   - "@mesub/node"
 # The docs pages this skill is written from, as paths in the docs repository.
 sources:
+  - src/docs/offers.mdx
+  - src/docs/checkout.mdx
   - src/docs/access.mdx
   - src/docs/webhooks.mdx
+  - src/reference/webhooks/overview.mdx
   - src/reference/introduction.mdx
   - public/openapi.json
