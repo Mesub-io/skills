@@ -36,7 +36,7 @@ export async function checkoutUrl(offerId: string, buyer: Buyer, urls: { success
     });
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw new CheckoutRefused(response.status, body.code ?? 'unknown', body.retryable === true);
-    // ADAPT: the field that holds the page's URL, as the API reference names it.
+    // `url`: the checkout page, as the docs name it. ADAPT if the installed SDK or the API reference says otherwise.
     return body.url as string;
 }
 
