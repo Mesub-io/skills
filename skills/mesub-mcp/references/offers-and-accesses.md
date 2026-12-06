@@ -8,7 +8,7 @@ What the server does with things sold once, and with accesses. The tools describ
 - An **offer** sells an access once: `LIFETIME`, or a `PASS` of some days. The server's tools spell kinds and states in upper case (`LIFETIME`, `PREPARED`), the merchant's API in lower case (`lifetime`, `active`): the same values.
 - A **sale** is a paid purchase of an offer, by one customer.
 - `check_access` on the slug answers for both: `source` says `subscription` or `purchase`.
-- **Passes stack**: a pass bought while another of the same access runs starts at its end, so `access_until` is the stacked end. A customer with lifetime access cannot buy a pass of it (`lifetime_already_held`). A customer is named by `external_id`, or by `email` alone when the merchant knows them by email only: ask `check_access` with the same name.
+- **Passes stack**: a pass bought while another of the same access runs starts at its end, so `access_until` is the stacked end. A customer with lifetime access cannot buy a pass or another lifetime of it (`lifetime_already_held`). A customer is named by `external_id`, or by `email` alone when the merchant knows them by email only: ask `check_access` with the same name.
 
 ## Preparing an offer
 
@@ -59,7 +59,7 @@ Before preparing, say what a sale does beside the plan:
 | Dev | 3 | 150 |
 | Business | no limit | no limit |
 
-On Free, say it plainly: only one fits, and 30 paid purchases in all, not a month. Dev holds three offers and 150 purchases. Moving up is the merchant's, in the dashboard. `offer_cap_reached`: nothing was prepared; relay it, the merchant archives an offer or moves up.
+On Free, say it plainly: only one fits, and 30 paid purchases in all, not a month; past them a checkout link is refused (`purchase_cap_reached`). Dev holds three offers and 150 purchases. Moving up is the merchant's, in the dashboard. `offer_cap_reached`: nothing was prepared; relay it, the merchant archives an offer or moves up.
 
 ## Sales
 

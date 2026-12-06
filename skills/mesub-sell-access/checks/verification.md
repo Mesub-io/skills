@@ -48,6 +48,7 @@ Pass: after paying, the gated route answers 200 for that user, `access` shows `s
 
 - **A real payment**, unless the user makes one.
 - **The tier's caps**: a project near its cap refuses a new offer (`offer_cap_reached`).
+- **The tier's paid purchases**: past them a new checkout link is refused (`purchase_cap_reached`, 409); the app says the offer cannot be bought now, never that the buyer did wrong.
 - **The API key in production.**
 
 ## What to report
