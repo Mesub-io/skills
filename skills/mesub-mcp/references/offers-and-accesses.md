@@ -1,6 +1,6 @@
 # Offers, sales and accesses through the server
 
-What the server does with things sold once, and with accesses. The tools describe their own arguments: when a tool's description disagrees with this page, the tool is right. A server without `prepare_offer` or `list_sales` in your tool list is an older one: say so, and send the merchant to the dashboard.
+What the server does with things sold once, and with accesses. The tools describe their own arguments: when a tool's description disagrees with this page, the tool is right. A server without `prepare_offer` or `list_sales` in your tool list is an older one: say so, and send the merchant to the dashboard. The same for `prepare_access_change`: without it, changes to the accesses are made in the dashboard only.
 
 ## The model in four lines
 
@@ -76,7 +76,7 @@ On Free, say it plainly: only one fits, and 30 paid purchases in all, not a mont
 
 ## Grouping plans and offers in one access
 
-No tool changes an access. The agent explains; the Owner or an Admin applies it on the dashboard's **Accesses** page.
+The agent prepares a change, the merchant applies it. `prepare_access_change` takes one of three kinds: `merge`, `take_out` (a plan leaves an access) or `rename`. It moves nothing: the change waits `PENDING` until the Owner or an Admin applies or dismisses it on the dashboard's **Accesses** page, from the result's `review_url`. No tool applies or dismisses one. Creating an access stays in the dashboard.
 
 **When to suggest it.** Several plans or offers that should open the same thing: a monthly and a yearly plan of the same tier, a lifetime sold beside them. Grouped, the merchant's server checks one slug instead of one per plan. Read `list_accesses` first: it shows which plans and offers each access holds. An offer prepared with `access` the plan's slug is in the plan's access already: nothing to group, say so.
 
@@ -87,6 +87,15 @@ No tool changes an access. The agent explains; the Owner or an Admin applies it 
 - A plan can be taken out again, except the one whose slug the access wears (`fixed_reason` `gives_slug`), and one whose slug is an alias there while buyers hold the access (`buyers_hold_slug`). Taken out, its subscribers keep the plan's own slug and lose only what the grouping gave them.
 - Nobody sets or chooses a slug, the merchant included: Mesub derives it from the name. Renaming an access changes its name, never its slug. The one move: a plan waiting in To sign, renamed before signing, takes its own access's slug along while no customer holds it. `slug_fixed` true means a customer holds it: from then on it never changes.
 
-**"I want the slug `premium`."** Say plainly that a slug cannot be chosen or changed, by the agent or the merchant. What the dashboard does: a new access the Owner or an Admin creates in Accesses gets a slug Mesub derives from its name, `premium` for "Premium" when no plan or access of the project uses it, else with a suffix (`premium-2`). Merging the current access into it keeps the new access's slug, and the current slug stays as an alias, so the old code keeps working. Say that `premium` is not guaranteed, and read `list_accesses` after for the slug it got.
+**Preparing it, step by step:**
+
+1. **`list_accesses`** for the ids: each access's `id`, and its plans' `id`, `fixed` and `fixed_reason`. Never make an id up.
+2. **Explain and ask.** Say what applying it changes, from the rules above: on a merge which slug is kept (the target's, `access_id`) and that the other access's slug and aliases answer for it as aliases; on a take-out that its subscribers keep the plan's own slug and lose the access's; on a rename that the slug stays. Prepare it only on the merchant's yes.
+3. **Never prepare what cannot apply**: a plan `fixed` (the one giving the access its slug, `gives_slug`, or `buyers_hold_slug`) cannot be taken out, and an access never merges into itself.
+4. **Call once**: `kind`, `access_id`, and `from_access_id` (merge), `plan_id` (take-out) or `new_name` (rename, the name the merchant gave). On a connection to the whole organization, `project` too.
+5. **Show what came back**, from the result: the change in its words, `preview` (who gains or loses which slug, counts of subscribers and buyers), and `review_url`. Say nothing changed yet. A result unlike the request is `prepared_access_change_mismatch`: no link, tell the merchant to dismiss it.
+6. **Later, `list_access_changes`**: `PENDING` still waits; `STALE` no longer applies (the accesses moved since), with its `reason`, and waits for the merchant to dismiss it; gone from the list means applied or dismissed, which `list_accesses` tells apart. Never prepare the same change again while one waits.
+
+**"I want the slug `premium`."** Say plainly that a slug cannot be chosen or changed, by the agent or the merchant. What the dashboard does: a new access the Owner or an Admin creates in Accesses (no tool creates one) gets a slug Mesub derives from its name, `premium` for "Premium" when no plan or access of the project uses it, else with a suffix (`premium-2`). Merging the current access into it (a merge the agent may prepare, the new access as `access_id`) keeps the new access's slug, and the current slug stays as an alias, so the old code keeps working. Say that `premium` is not guaranteed, and read `list_accesses` after for the slug it got.
 
 Tell the merchant which slug their code should check afterwards, and that it is their code's change, not the server's.
