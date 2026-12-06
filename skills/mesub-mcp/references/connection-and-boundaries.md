@@ -88,7 +88,7 @@ No tool does any of these, and Mesub gives an agent no other way to them. Asking
 | Close a plan, or change the end of a plan already signed | The dashboard |
 | Change which wallet a signed plan pays | The dashboard, by the Owner or an Admin, and only among the wallets locked at signature when there is a list |
 | Activate, edit or archive an offer, or choose where it pays | The dashboard, by the Owner or an Admin. `prepare_offer` only fills one in, `PREPARED` |
-| Create, group, merge, rename an access, or take a plan out of one | The dashboard, Accesses, by the Owner or an Admin |
+| Apply or dismiss an access change, or create an access | The dashboard, Accesses, by the Owner or an Admin. `prepare_access_change` only prepares a merge, a take-out or a rename, `PENDING` |
 | Set, choose or change a slug | Nowhere: Mesub derives a slug from a name. Renaming an access never changes it; only a plan waiting in To sign, renamed before signing, takes a new one while no customer holds it. A new access's slug derives from the name given it (`offers-and-accesses.md`) |
 | Resend an old webhook delivery | The dashboard, on the endpoint's deliveries |
 | Change where the mails to subscribers send them (`manage_url`) | The dashboard. `get_project` shows it, read only |

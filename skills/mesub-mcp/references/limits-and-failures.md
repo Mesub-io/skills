@@ -50,6 +50,10 @@ A failed call is a tool error whose text is `Mesub error <code>: <message>`, fol
 | `access_not_found`, from `prepare_offer` | No access of the project under that slug or alias | Take it from `list_accesses`, or leave `access` out for a new one. Never try made-up slugs |
 | `token_not_offered`, from `prepare_offer` | This Mesub does not have that token | Ask the merchant for another one of the list |
 | `team_wallet_required`, `wallet_required`, from `prepare_offer` | As for `prepare_plan`: no organization wallet to pay | As for `prepare_plan` above |
+| `access_not_found`, from `prepare_access_change` | No access of the project under that id, or one merged already | Take the ids from `list_accesses` again. Never try made-up ids |
+| `plan_not_found`, from `prepare_access_change` | The access holds no plan under that id | Take it from that access's `plans` in `list_accesses` |
+| `plan_bound_to_access`, from `prepare_access_change` | The plan cannot leave: the access wears its slug, or its slug is an alias there while buyers hold the access | Nothing was prepared. Say why; a merge or a rename may serve instead |
+| `access_merge_self`, from `prepare_access_change` | `from_access_id` is `access_id` | Ask which two accesses to merge |
 | `prepared_offer_mismatch`, from `prepare_offer` | Mesub prepared an offer whose price, token, kind or state differs from the request. No link is given | **Stop.** Tell the merchant not to activate it and to archive it in the dashboard. Do not prepare it again before they have |
 | An unreadable answer from `prepare_offer` | The offer may exist | Read `list_offers` before preparing anything again |
 | `prepared_plan_mismatch`, from `prepare_plan` | Mesub prepared a plan that differs from the one asked for (the message names what differs). The result carries neither the plan nor its links | **Stop.** Tell the merchant not to sign it and to delete it in the dashboard, under Plans. Do not prepare it again before they say it is deleted |

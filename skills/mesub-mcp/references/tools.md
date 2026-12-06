@@ -11,8 +11,8 @@ Every tool but `list_projects`, `search_docs` and `ping` takes `project`: a proj
 | Tools | With `project` left out |
 |---|---|
 | `list_plans`, `get_plan`, `list_subscriptions`, `get_subscription`, `list_events`, `list_upcoming_charges`, `get_overview` | Every project the connection reaches. Rows of all of them (plans, subscriptions, events, upcoming charges, the overview's `next_up`) say theirs in `project_id` and `project_name` |
-| `get_project`, `check_access`, `list_offers`, `list_accesses`, `list_sales`, `list_webhooks`, `list_webhook_deliveries`, `get_webhook_secret` | The pinned project, or the organization's only project. Else `project_required` |
-| Every tool that changes something, `prepare_plan` and `prepare_offer` included | The pinned project. Else `project_required`, even in an organization of one project: a change lands where the agent said, or nowhere |
+| `get_project`, `check_access`, `list_offers`, `list_accesses`, `list_access_changes`, `list_sales`, `list_webhooks`, `list_webhook_deliveries`, `get_webhook_secret` | The pinned project, or the organization's only project. Else `project_required` |
+| Every tool that changes something, the three `prepare_` tools included | The pinned project. Else `project_required`, even in an organization of one project: a change lands where the agent said, or nowhere |
 
 - A name is matched inside the organization only: an exact match first, else case is ignored (`shop` finds Shop). A value that names two projects (one's id and another's name, or two names differing in case) is `project_ambiguous`: use the id.
 - A project of another organization is never found, even one the merchant belongs to: `project_not_found`.
@@ -27,7 +27,7 @@ The agent has the rights of the merchant's role in the organization, read live o
 | Role | Its agent can use |
 |---|---|
 | Owner, Admin | Every tool |
-| Member | Every tool **but** `get_webhook_secret`, `create_webhook`, `update_webhook`, `delete_webhook`, `regenerate_webhook_secret`, `send_test_webhook`, `update_project` and `prepare_offer`. A Member's agent still reads every project, offers and sales included, checks access, retries charges, changes a plan's retry policy and prepares plans |
+| Member | Every tool **but** `get_webhook_secret`, `create_webhook`, `update_webhook`, `delete_webhook`, `regenerate_webhook_secret`, `send_test_webhook`, `update_project`, `prepare_offer` and `prepare_access_change`. A Member's agent still reads every project, offers and sales included, checks access, retries charges, changes a plan's retry policy and prepares plans |
 
 A tool the role does not allow answers `role_required`, with a message naming who may ("Only the Owner and Admins can manage webhooks."). Relay it as it is, never retry it: `limits-and-failures.md`. When the role is known from `list_projects`, say before calling that the merchant's role does not allow it, rather than calling to see.
 
@@ -42,7 +42,8 @@ They change nothing.
 | `list_plans` | Every plan, newest first: price, token, period, subscribers, collected over the plan's last period | Where a plan's `id` and `slug` come from. A plan waiting in To sign (`status` `PENDING`) carries `sign_url`, its page, and `to_sign_url`, its entry in To sign, when Mesub gives it: where the organization wallet signs it |
 | `get_plan` | One plan: subscribers by state, what it brings a month, how charges ended, why they failed, latest attempts (each with its `subscription_id` and `external_id`) | Takes the plan's `id`, not its slug. `sign_url` and `to_sign_url` as in `list_plans` |
 | `list_offers` | The one-time offers, every status: name, price, kind and days, the access slug, `amount_usd` | `PREPARED`: an agent prepared it, it sells nothing until the Owner or an Admin activates it; it carries `prepared_by` and `review_url`. `STOPPED`: its plans stopped. Where an offer's `id` comes from |
-| `list_accesses` | What the project gives, by slug: each access, its `aliases`, the plans and offers that grant it | A plan's `fixed` and `fixed_reason` say it cannot be taken out (`gives_slug`, `buyers_hold_slug`). `slug_fixed`: a customer holds the slug, which no longer changes even when a plan waiting in To sign is renamed. No tool changes an access: `offers-and-accesses.md` |
+| `list_accesses` | What the project gives, by slug: each access, its `aliases`, the plans and offers that grant it | A plan's `fixed` and `fixed_reason` say it cannot be taken out (`gives_slug`, `buyers_hold_slug`). `slug_fixed`: a customer holds the slug, which no longer changes even when a plan waiting in To sign is renamed. Where the ids for `prepare_access_change` come from: `offers-and-accesses.md` |
+| `list_access_changes` | The access changes this connection prepared that wait (`PENDING`, with `preview` and `review_url`) or that the accesses moved past (`STALE`, with `reason`), newest first | Applied and dismissed ones leave the list: `list_accesses` shows the result. Never applies or dismisses one |
 | `list_sales` | The paid one-time purchases, newest first: offer, access slug, `external_id`, the wallet that paid, `amount_paid_display`, `amount_refunded_display`, the transaction, `paid_at` | A page at a time. Filters `offer_id`, `external_id`. No totals: `get_overview` has them. Never an email |
 | `list_subscriptions` | Subscriptions, the most urgent first, by `status` (`late`, `stopped`, `cancelled`, `new`, `active`) or found with `q`: part of a wallet, the start of an `external_id`, or a subscription id | A page at a time. Where a subscription's `id` comes from. `q` never takes a name or an email |
 | `get_subscription` | One subscription and every charge it ran, each failure with its reason, and whether a retry is possible | `retry_available_at`: in the past means now, null means a retry would be refused |
@@ -77,6 +78,7 @@ They change a project. Say what will happen, in which project, and wait for a ye
 |---|---|---|
 | `prepare_plan` | Fills in a plan for the merchant to review, and for the organization wallet to sign | Nothing is on chain until the organization wallet signs. Takes `project` on a connection to the whole organization. Its result's `plan.slug` is what the code checks, and the `access` to give `prepare_offer` for this plan's offers: the plan's access exists before signing. If the tool is not in your list, the server is an older one: say so and send the merchant to the dashboard to create the plan. The rest is below |
 | `prepare_offer` | Fills in a one-time offer, a lifetime or a pass, for the Owner or an Admin to activate | Sells nothing while `PREPARED`. Owner and Admins only. Takes SOL, USDC, USDT or PYUSD by symbol, a price as a person writes it, `access` (a slug or alias from `list_accesses`) or `new_access_name`. Never a slug, a payout address, a mint or a raw amount. A result unlike the request is `prepared_offer_mismatch`, without its link. All of it: `offers-and-accesses.md` |
+| `prepare_access_change` | Fills in a change to the accesses for the Owner or an Admin to apply: `merge`, `take_out` or `rename` | Nothing moves while `PENDING`; only the merchant applies or dismisses it, in Accesses, from `review_url`. Owner and Admins only. Ids from `list_accesses`: `access_id` always, `from_access_id` on a merge, `plan_id` on a take-out, `new_name` on a rename. Never a slug. `preview` says who gains or loses which slug. A result unlike the request is `prepared_access_change_mismatch`, without its link. All of it: `offers-and-accesses.md` |
 
 What `prepare_plan` takes, and what it refuses:
 
