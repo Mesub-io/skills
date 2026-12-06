@@ -130,12 +130,13 @@ const { subscriber, access, actions } = explain(answer, { names: { plan: 'Pro' }
 An access's slug answers yes for an active subscription to one of its plans or a paid one-time purchase of one of its offers. One call, never one per source.
 
 - **`source`** says which: `subscription` or `purchase`. With both, access runs to the later of the two dates, and lifetime wins.
-- **`access_until` is `null` with `access: true`** for lifetime access: it never ends. On a pass, it is the end of the pass; a pass bought again before it ends adds its days at the end.
-- **A purchase grants the customer named in it** (`external_id`), never the wallet that paid. Ask by the same `external_id` the checkout link was made for.
+- **`access_until` is `null` with `access: true`** for lifetime access: it never ends. On a pass, it is the end of the customer's passes of that access stacked (an alias's included): one bought while another runs starts at its end.
+- **A purchase grants the customer named in it** (`external_id`, else `email` for a link made by email alone), never the wallet that paid. Ask by the same name the checkout link was made with: a purchase carrying an `external_id` never answers for `{ email }`.
 - **The subscription fields say nothing about a purchase.** Read `source` before `status`, `next_charge_at` and the like: a buyer with no subscription has none to show.
 - **`explain` was written for subscriptions.** Before handing it an answer granted by a purchase, check what the installed version words for it.
 - **A gate needs no code for any of this**: it reads `access`. The outage fallback keeps granting a lifetime answer it saw.
-- **A lifetime holder is not offered the plans of that access**: Mesub refuses them a subscription, and the checkout refuses a second payment.
+- **A lifetime holder is not offered the plans nor the passes of that access**: Mesub refuses them a subscription, a second payment, and a pass (`lifetime_already_held`).
+- **A gate fed by webhooks** keeps a buyer in on `subscription.access_revoked` when `detail.still_has_access` is true (`detail.source` `purchase`): the subscription no longer grants the access, a purchase does. A pass ends with no event: `hasAccess` knows.
 
 `@mesub/node` 0.1.7 hands `source` back as served but does not type it: read it as an optional string.
 

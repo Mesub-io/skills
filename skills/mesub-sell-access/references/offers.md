@@ -74,8 +74,8 @@ Paid purchases keep their access whatever the offer becomes.
 
 ## Edit and archive
 
-- `PATCH /v1/offers/{id}` changes the name, the description, the price, the token (with an amount in the same call), the access kind and days, `stops_with_plans`. Never the access it grants nor where it pays. An open purchase keeps the price it was opened with. Once any purchase exists, the access kind and days stay (`offer_terms_fixed`): archive it and create another.
-- `POST /v1/offers/{id}/archive` takes it down. Asked again, the same answer.
+- `PATCH /v1/offers/{id}` changes the name, the description, the price, the token (with an amount in the same call), the access kind and days, `stops_with_plans`, and `access`, the access it grants (a slug or an alias), only while nobody paid the offer and no payment of it is on its way: then `offer_access_fixed`, since its buyers hold that slug, and only merging the accesses in the dashboard moves it. The access it leaves is removed when nothing else holds it. Never where it pays. An open purchase keeps the price it was opened with. Once any purchase exists, the access kind and days stay (`offer_terms_fixed`): archive it and create another.
+- `POST /v1/offers/{id}/archive` takes it down. Asked again, the same answer. No route deletes an offer: one an agent prepared and nobody activated is deleted in the dashboard, any other is archived.
 - `GET /v1/offers` lists them, newest first, `?access=<slug>` for one access. `GET /v1/offers/{id}` reads one.
 
 ## The tier's caps
@@ -103,6 +103,7 @@ A plan's variants count as offers, so on Free a plan can be sold once in a singl
 | `variant_taken` | 409 | Its access already sells that rung: edit or archive that offer |
 | `offer_archived` | 409 | An archived offer changes no more |
 | `offer_terms_fixed` | 409 | A purchase exists: archive and create another |
+| `offer_access_fixed` | 409 | Someone paid the offer, or a payment is on its way: its access stays. Merge the accesses in the dashboard instead |
 | `plan_not_joinable` | 409 | The plan failed or is closed: it grants nothing, so it gets no variant |
 | `plan_without_slug` | 409 | A plan with no slug and in no access: it cannot be sold once until the user puts it in an access in the dashboard |
 | `receiver_approval_required` | 409 | The payout address is not the team wallet nor a payee it approved: the user approves it in the dashboard |
