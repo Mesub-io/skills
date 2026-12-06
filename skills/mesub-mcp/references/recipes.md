@@ -23,6 +23,7 @@ Before the first one in a conversation, call **`list_projects`** and say which o
 1. **`check_access`**, in the project the merchant means (`project`, on a connection to the whole organization of several projects: ask which when they did not say), naming the customer by exactly one of their wallet, the app's own id for them (`external_id`) or their email, with the plan's slug when the merchant named a plan. Ask for the last charges (`attempts`) when the question is about a payment.
    - **The id the app sends first.** With the codebase at hand, read how its `customer` function builds `external_id` (a session's `user.id`, which may be `user_ben` for the merchant's "ben") and ask with that. Nothing there: the bare name, then the email. The email is an input of `check_access` only. `list_subscriptions` with `q` set to the start of an id finds the rows whose `external_id` starts so, which also helps when the merchant knows only part of it.
    - **Found only under another name** (the bare name or the email, not the id the code sends): that is a cause in itself. The app's gate asks under its own id and cannot see the subscription, whatever its status. Say so, even when the subscription has a problem of its own. The subscription's `external_id` shows the id Mesub holds: compare it with the code's.
+   - **A slug sold once too.** The slug may be an access, granted by plans and by one-time offers, or an alias of one: `check_access` takes either, and a plan's slug. With access, `source` says how: `subscription`, or `purchase` (then `access_until` is a pass's end, null for a lifetime). A buyer with no access: **`list_sales`** with their `external_id` shows whether a sale exists under the id the app sends (`offers-and-accesses.md`).
 2. Read the answer before anything else. **`access` decides; the rest explains it.** Never conclude from `status` alone: a subscription can read `active` with `access` false (a plan past its end date, charges blocked past `access_until`).
 
 | Answer | It means | Say |
@@ -166,6 +167,32 @@ An organization with no wallet to sign is refused, and nothing is prepared. `tea
 To check later, `list_plans`: the plan's `status` is `PENDING` while it waits in To sign (say "waiting in To sign", never "pending"), and `confirmed_at` is set once the chain holds it. Its slug is the name the integration's code uses for it.
 
 **"Where do I sign the plan you prepared?"** In a later conversation, the link is not lost: a plan waiting in To sign carries `sign_url`, and `to_sign_url` when Mesub gives it, in `list_plans` and `get_plan`. Give them back as they are, with the plan's project, name, price and period read from that row, and say the organization wallet signs it. Never prepare the plan again to get a new link: it is refused for its name, or it makes a second plan holding a second place of the tier. A plan no longer waiting in To sign has no `sign_url`: it was signed, or deleted.
+
+## "Sell it once too", "a lifetime pass", "a 30 day pass"
+
+1. **`get_project`**: `usage.offers` and `usage.purchases` against the tier's caps. Say them before asking which offers: Free holds 1 offer (prepared ones included) and 30 paid purchases in all, so only one fits; Dev 3 and 150; Business no limit.
+2. **`list_accesses`**: which access the offer grants. A plan's own access wears its slug. Never make a slug up: an existing slug or alias, or a new access named by the merchant (`new_access_name`), or none, for one named after the offer.
+3. Ask the name, the price, the token (SOL, USDC, USDT or PYUSD), the kind, and a pass's days. Never price lifetime access, or anything else, for the merchant.
+4. **`prepare_offer`**, once per offer, after a yes. Owner and Admins only: a Member's agent is refused.
+5. Show what came back, from the result: the name, the price as its display value, the kind and days, the access, and `review_url`. It sells nothing until the Owner or an Admin activates it there: never say it is on sale.
+
+After `prepare_plan`, ask whether the merchant wants the plan sold once too, and offer what its period allows: up to two passes and a lifetime (`offers-and-accesses.md`), each prepared with `access` set to the plan's slug.
+
+Asked later for the link: `list_offers` carries `review_url` on a `PREPARED` offer. Give it back; never prepare it again.
+
+## "What sold?", "how much did the lifetime bring?"
+
+1. **`get_overview`**: `sales.current` gives the count, the dollar total (partial when `unpriced` is above zero) and each token's `amount_display`; `sales.previous` the window before. Quote them; never sum rows yourself.
+2. **`list_sales`** for the rows, with `offer_id` or `external_id` to narrow, a page at a time. Paid purchases only; no email.
+
+## "Group these plans", "one slug for monthly and yearly"
+
+No tool changes an access. Read **`list_accesses`**, then explain, and send the merchant to Accesses in the dashboard (the Owner or an Admin applies it):
+
+- Grouped, the merchant's server checks one slug for every plan and offer in it.
+- A plan put in gives every subscriber of it the access's slug at once. A merged access's slug stays as an alias: code that checks it keeps working.
+- A plan can be taken out again, except the one whose slug the access wears, or one whose slug is an alias there while buyers hold the access (`fixed_reason`). Taken out, its subscribers keep the plan's own slug.
+- Nobody sets or changes a slug: Mesub derives it from the name. Say which slug the code should check afterwards.
 
 ## "Cancel this customer", "refund him", "change our tier", "show me the API key"
 

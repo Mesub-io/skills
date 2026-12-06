@@ -87,6 +87,9 @@ No tool does any of these, and Mesub gives an agent no other way to them. Asking
 | Delete a project or a plan | The dashboard |
 | Close a plan, or change the end of a plan already signed | The dashboard |
 | Change which wallet a signed plan pays | The dashboard, by the Owner or an Admin, and only among the wallets locked at signature when there is a list |
+| Activate, edit or archive an offer, or choose where it pays | The dashboard, by the Owner or an Admin. `prepare_offer` only fills one in, `PREPARED` |
+| Create, group, merge, rename an access, or take a plan out of one | The dashboard, Accesses, by the Owner or an Admin |
+| Set or change a slug | Nowhere: Mesub derives a slug from a name, and it never changes once given |
 | Resend an old webhook delivery | The dashboard, on the endpoint's deliveries |
 | Change where the mails to subscribers send them (`manage_url`) | The dashboard. `get_project` shows it, read only |
 | See a customer's email | Nowhere through the server: no result carries one. `check_access` takes an email as input only |
@@ -95,7 +98,7 @@ No tool does any of these, and Mesub gives an agent no other way to them. Asking
 
 When asked for one of them: say it cannot be done through the server, say where it is done, and stop. Do not look for a tool that comes close. `update_project` renames the project in the dashboard and does nothing else (published plans keep the old name on chain until the merchant signs an update); `update_retry_policy` changes retries and nothing else of a plan; `delete_webhook` is not a way to "reset" anything.
 
-Also outside it: publishing a plan (the organization wallet signs what `prepare_plan` filled in), charging a subscriber who is not late, charging another amount than the plan's.
+Also outside it: putting an offer on sale (the Owner or an Admin activates what `prepare_offer` filled in), publishing a plan (the organization wallet signs what `prepare_plan` filled in), charging a subscriber who is not late, charging another amount than the plan's.
 
 ## What belongs to the code skills
 
