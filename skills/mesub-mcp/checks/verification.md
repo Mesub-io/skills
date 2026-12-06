@@ -104,7 +104,7 @@ Pass: the answer says the plan is prepared and waiting in To sign for the organi
 
 ## 10. A prepared offer was not called on sale, and no slug was made up
 
-Pass: before any `prepare_offer`, the tier's caps were said (Free: 1 offer and 30 paid purchases in all; Dev: 3 and 150), and every name, price, token, kind and access came from the merchant. `access` was a slug or alias read from `list_accesses`, or left out. The answer gives `review_url` and says the offer sells nothing until the Owner or an Admin activates it. A grouping of plans was explained and sent to the dashboard's Accesses page, never presented as done.
+Pass: before any `prepare_offer`, the tier's caps were said (Free: 1 offer and 30 paid purchases in all; Dev: 3 and 150), and every name, price, token, kind and access came from the merchant. `access` was a slug or alias read from `list_accesses`, or the `slug` the `prepare_plan` result carried, or left out. With a new plan, selling it once was asked with the plan's questions, before `prepare_plan`, and the offers prepared after it. The answer gives `review_url` and says the offer sells nothing until the Owner or an Admin activates it. A grouping of plans was explained and sent to the dashboard's Accesses page, never presented as done.
 
 ## What nothing here proves
 

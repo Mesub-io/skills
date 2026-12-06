@@ -38,14 +38,14 @@ On a whole-organization connection, the cross-project reads (`references/tools.m
 
 | The merchant says | Call, in this order |
 |---|---|
-| "Why has he no access?" | `check_access` (the app's own id), then `get_subscription` or `list_sales` |
+| "Why has he no access?", "did he pay?" | `check_access` (the code's id), then `get_subscription` or `list_sales`. Access is not payment; not found is not unpaid |
 | "What failed this week, and why?" | `get_overview`, then `list_events` |
 | "Which renewals are at risk?" | `list_upcoming_charges`: `expected_to_fail`; else "not flagged", never "safe" |
 | "Set up, or fix, my webhook" | `list_webhooks`, then `create_webhook` or `list_webhook_deliveries` |
 | "They topped up, charge again" | `check_access`, `get_subscription`, then `retry_charge` once |
-| "Create a plan" | `prepare_plan`, once; later, `sign_url` in `list_plans` |
+| "Create a plan" | `list_plans`, `get_project`, then `prepare_plan` once |
 | "Sell it once" | `get_project` (caps), `list_accesses`, then `prepare_offer` |
-| "What sold?" | `get_overview` (`sales`), then `list_sales` |
+| "What sold?", "this month?" | `get_overview`: `collected` and `sales`, 7, 30 or 90 days back, no calendar month |
 
 ### A late payment
 
@@ -62,16 +62,16 @@ Try `check_access` with the id the code's `customer` sends (`user_ben`, not `ben
 - **`role_required`: relay it as is**, never retry or connect again. A Member's agent cannot manage webhooks, read their secret, rename or prepare an offer: say so before calling.
 - **"Connect again" means stop**: the user reconnects from their tool.
 - **Queued is not done**: read again after `retry_charge` or a test send.
-- **A prepared plan is not a plan.** First ask which wallets to lock (and which is paid), and whether it ends (UTC). Show the result's price, token, period and links; it waits in To sign (`PENDING`) until the organization wallet signs it, never the agent. On `team_wallet_required`, give the advice's link.
+- **A prepared plan is not a plan.** First ask: lock one to four wallets (which is paid now), or none (the organization wallet, changeable later); an end (UTC), or none. Show the result's slug, price, token, period and links; it waits in To sign (`PENDING`) until the organization wallet signs it, never the agent.
 
 ### Selling once, and accesses
 
 Detail: `references/offers-and-accesses.md`.
 
-- **After the plan's questions, ask whether to sell it once too**: lifetime, or passes (two at most, and a lifetime). One `prepare_offer` each, `access` the plan's slug, at the merchant's price. Say the caps first: Free has 1 offer and 30 paid purchases in all, so only one fits; Dev 3 and 150.
-- **A prepared offer sells nothing** until the Owner or an Admin activates it at `review_url`: never "on sale".
-- **Never make a slug up**: `access` from `list_accesses`, or none for a new one.
-- **Suggest grouping** when several plans or offers should open the same thing, so the server checks one slug. Say what it does: a plan put in gives its subscribers the access's slug; a merged slug stays an alias; a plan can be taken out, except the one whose slug the access wears (`fixed_reason`). Nobody sets a slug. No tool groups: the merchant does it in the dashboard, Accesses.
+- **Before `prepare_plan`, ask once whether to sell it once too**: lifetime, or passes (two at most, and a lifetime). Say the caps first: Free 1 offer and 30 paid purchases in all, Dev 3 and 150. After `prepare_plan`, one `prepare_offer` each, `access` the result's `slug`: its access exists before signing.
+- **A prepared offer sells nothing** until the Owner or an Admin activates it at `review_url`: never "on sale". It pays the organization wallet, not the plan's list.
+- **Never make a slug up**: `access` from `list_accesses`, or none for a new one. Nobody chooses a slug.
+- **Grouping**: read `list_accesses` first; an offer prepared on the plan's slug is in its access already. Else explain; the merchant groups in the dashboard, Accesses.
 
 ### A webhook
 

@@ -4,8 +4,8 @@ What the server does with things sold once, and with accesses. The tools describ
 
 ## The model in four lines
 
-- An **access** is what a customer gets under one slug (`pro`). Plans and offers grant it. Every plan with a slug has its own access from its creation, wearing the plan's slug.
-- An **offer** sells an access once: `LIFETIME`, or a `PASS` of some days.
+- An **access** is what a customer gets under one slug (`pro`). Plans and offers grant it. Every plan with a slug has its own access from the moment it is prepared, wearing the plan's slug: a plan still waiting in To sign (`PENDING`) has it already, `list_accesses` shows it with the plan, and `prepare_offer` takes its slug as `access`.
+- An **offer** sells an access once: `LIFETIME`, or a `PASS` of some days. The server's tools spell kinds and states in upper case (`LIFETIME`, `PREPARED`), the merchant's API in lower case (`lifetime`, `active`): the same values.
 - A **sale** is a paid purchase of an offer, by one customer.
 - `check_access` on the slug answers for both: `source` says `subscription` or `purchase`.
 
@@ -23,14 +23,15 @@ What the server does with things sold once, and with accesses. The tools describ
 4. **The token** is SOL, USDC, USDT or PYUSD, by its symbol. Another mint: the merchant creates the offer in the dashboard. The price is a decimal string as a person writes it (`"49.99"`), never the smallest unit, never 0.
 5. **`prepare_offer`, once.** Say before calling that it needs the Owner's or an Admin's role: a Member's agent is refused (`role_required`).
 6. **Show what came back**, from the result and not from your request: the project, the name, the price as its display value, the kind and days, the access. Give `review_url`. Say it is prepared and waits for the Owner or an Admin to activate it: never "on sale", "live" or "created".
+7. **Say where it pays**: the organization wallet as it stands at activation, even when the plan of the same access pays a wallet of its own list. No tool changes that.
 
-What no tool chooses: where an offer pays (the organization wallet, read again at activation), its slug, a mint off the list. Activating, editing and archiving an offer are the dashboard's.
+What no tool chooses: where an offer pays, its slug, a mint off the list. Activating, editing and archiving an offer are the dashboard's.
 
 A prepared offer holds one of the tier's offer places until it is activated or archived, like a prepared plan holds a plan place. In a later conversation, a prepared offer carries `prepared_by` and its `review_url` in `list_offers`: give that link back, never prepare it again.
 
-## After `prepare_plan`: selling the plan once too
+## Selling a new plan once too
 
-Once the plan's own questions are answered, ask whether the merchant also wants to sell it once: a lifetime access, or passes. At most two passes and a lifetime, from the plan's period:
+The order, every time: ask the plan's questions and this one together, before `prepare_plan`; call `prepare_offer` after it. Ask once whether the merchant also wants to sell the plan once: a lifetime access, or passes. At most two passes and a lifetime, from the plan's period:
 
 | Plan period | What can be sold once |
 |---|---|
@@ -41,7 +42,13 @@ Once the plan's own questions are answered, ask whether the merchant also wants 
 | any other whole number of days | a pass of one period, lifetime |
 | not a whole number of days | lifetime only |
 
-Prepare each one the merchant wants with `prepare_offer`, `access` set to the plan's slug, each at a price the merchant gives. Mesub never prices lifetime access, and neither do you; for a pass, the plan's price times the periods it holds is a suggestion to show, not to send.
+Once `prepare_plan` answered, prepare each one the merchant wants with `prepare_offer`, `access` set to the `slug` its result carries (the plan's own access exists already, before signing), each at a price the merchant gives. The offer sits in that access: grouping them is not needed. Renamed before signing, the plan takes its access's slug along, the offers with it: give the merchant the slug again once it is signed (`list_plans`). Mesub never prices lifetime access, and neither do you; for a pass, the plan's price times the periods it holds is a suggestion to show, not to send.
+
+Before preparing, say what a sale does beside the plan:
+
+- **Bought access outlives the plan.** A plan's end date ends its subscriptions, not purchases: a lifetime buyer keeps access after the end, and a pass runs its days. The offer stops selling once no plan of its access is open (`stops_with_plans`, true by default). Say it before preparing a lifetime on a plan with an end.
+- **Lifetime bars subscribing.** A customer with lifetime access is refused a plan of that access and the same offer again.
+- **On Free, this offer fills the only offer place**, prepared or active.
 
 **Say the tier's caps before asking which ones.** Counted apart from plans and subscribers, prepared offers included:
 
@@ -57,22 +64,29 @@ On Free, say it plainly: only one fits, and 30 paid purchases in all, not a mont
 
 - **`list_sales`**: the paid purchases, newest first, a page at a time (`has_more`, then `starting_after`). Filter by `offer_id` or a customer's `external_id`. Each row: the offer, the access slug, `external_id` (null when the checkout named nobody), the wallet that paid, `amount_paid_display`, `amount_refunded_display`, the transaction, `paid_at`. Open, expired and cancelled purchases are not sales. No email, ever.
 - **Totals** are not in `list_sales`. `get_overview` carries `sales`: `current` (`count`, `amount_usd`, `unpriced`, `by_token` with each token's `amount_display`) and `previous` (`count`, `amount_usd`) for the window before. `sales` null: the API does not serve it yet. `unpriced` above zero: the dollar sum is partial. Quote the figures; never add rows of `list_sales` up yourself.
+- **No calendar month.** `get_overview`'s window is 7, 30 or 90 whole days in UTC, today included; `list_sales` has no date filter. Asked for "this month", quote the 30 days and say it is that window, not the calendar month.
+- **Which projects.** Without `project`, on a connection to the whole organization, `sales` is one total over every project it reaches, not split by project: pass `project` for one. With `plan_id`, only the offers of that plan's access count.
+- **"Sold" may mean both.** A merchant with plans may mean their subscriptions too: give `collected` and `sales` apart, never summed.
 
 ## Whether a buyer has access
 
-`check_access` takes the access slug, an alias, or a plan's slug. The answer's `source` is `subscription` or `purchase` (null without access), and `access_until` is a pass's end, null for a lifetime. A buyer with no access: `list_sales` with their `external_id` shows whether a sale exists under the id the app sends. Found only under another id: the gate cannot see it, say so.
+`check_access` takes the slug as `plan`: the access slug, an alias, or a plan's slug. It is optional: left out, the answer lists every plan and access the customer has. The answer's `source` is `subscription` or `purchase` (null without access), and `access_until` is a pass's end, null for a lifetime. A purchase belongs to the customer it names, by `external_id` or email, never to the wallet that paid: asked by wallet, `check_access` finds no purchase. A buyer with no access: `list_sales` with their `external_id` shows whether a sale exists under the id the app sends. Found only under another id: the gate cannot see it, say so.
+
+"Did they pay?" is not "do they have access": a cancelled subscriber keeps access with no payment due, and a pass can have run out after a payment. Read the payments themselves: `get_subscription` (each charge) or `list_sales`. Nothing found under one id is not "did not pay": try the code's id, the bare name, the email.
 
 ## Grouping plans and offers in one access
 
 No tool changes an access. The agent explains; the Owner or an Admin applies it on the dashboard's **Accesses** page.
 
-**When to suggest it.** Several plans or offers that should open the same thing: a monthly and a yearly plan of the same tier, a lifetime sold beside them. Grouped, the merchant's server checks one slug instead of one per plan. Read `list_accesses` first: it shows which plans and offers each access holds.
+**When to suggest it.** Several plans or offers that should open the same thing: a monthly and a yearly plan of the same tier, a lifetime sold beside them. Grouped, the merchant's server checks one slug instead of one per plan. Read `list_accesses` first: it shows which plans and offers each access holds. An offer prepared with `access` the plan's slug is in the plan's access already: nothing to group, say so.
 
 **What it changes, said before they do it:**
 
-- Put a plan in an access (in practice, drop the plan's access onto the other): every subscriber of that plan answers to the access's slug at once.
-- Merged, the access that moves keeps nothing of its own in the lists; its slug stays as an alias of the other (`aliases`), so code that checks it keeps working, and whoever held either holds both. The access kept keeps its slug and its name.
+- Put a plan in an access (in practice, merge the plan's access into the other): every subscriber of that plan answers to the access's slug at once.
+- A merge has a direction: one access is kept, the other merged into it. The kept one keeps its slug and its name; the merged one leaves the lists, its plans and offers move over, and its slug stays as an alias of the kept one (`aliases`), so code that checks it keeps working, and whoever held either holds both. To keep a plan's slug, keep the plan's access and merge the other into it: for "Pro" and a lifetime sold in an access of its own, merge the offer's access into the plan's. Buyers holding an access do not stop a merge.
 - A plan can be taken out again, except the one whose slug the access wears (`fixed_reason` `gives_slug`), and one whose slug is an alias there while buyers hold the access (`buyers_hold_slug`). Taken out, its subscribers keep the plan's own slug and lose only what the grouping gave them.
-- Nobody sets a slug, the merchant included: Mesub derives it from the name, and it never changes once given. Renaming an access changes its name only. `slug_fixed` true: a customer holds it already.
+- Nobody sets or chooses a slug, the merchant included: Mesub derives it from the name. Renaming an access changes its name, never its slug. The one move: a plan waiting in To sign, renamed before signing, takes its own access's slug along while no customer holds it. `slug_fixed` true means a customer holds it: from then on it never changes.
+
+**"I want the slug `premium`."** Say plainly that a slug cannot be chosen or changed, by the agent or the merchant. What the dashboard does: a new access the Owner or an Admin creates in Accesses gets a slug Mesub derives from its name, `premium` for "Premium" when no plan or access of the project uses it, else with a suffix (`premium-2`). Merging the current access into it keeps the new access's slug, and the current slug stays as an alias, so the old code keeps working. Say that `premium` is not guaranteed, and read `list_accesses` after for the slug it got.
 
 Tell the merchant which slug their code should check afterwards, and that it is their code's change, not the server's.

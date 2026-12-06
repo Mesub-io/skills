@@ -13,7 +13,7 @@ What a customer gets under one slug, and the plans and offers that grant it. `GE
 | `plans` | Its plans on chain: `slug` and `status` (`active` or `sunset`) |
 | `offers` | Its offers, every status: `id`, `name`, `status` |
 
-Every plan with a slug has its own access from its creation, named after it and wearing its slug, so a plan's slug names an access at once. A plan is in one access at most. Accesses are grouped and merged in the dashboard (Accesses): a merged access's slug stays as an alias of the other, and `GET /v1/accesses/{slug}` or `access` on an offer takes an alias as well. No route sets or changes a slug: Mesub derives it from the name. Once a purchase or a subscription answers to a slug, the slug never moves.
+Every plan with a slug has its own access from its creation, named after it and wearing its slug, so a plan's slug names an access at once: even before the plan is signed, `access` on an offer takes it, though `plans` lists the plan only once it is on chain. A plan is in one access at most. Accesses are grouped and merged in the dashboard (Accesses): a merged access's slug stays as an alias of the other, and `GET /v1/accesses/{slug}` or `access` on an offer takes an alias as well. No route sets or changes a slug: Mesub derives it from the name, a new access's included (suffixed `-2` and on when taken). Renaming an access never moves its slug; a plan not yet signed, renamed, takes its access's slug along, until a purchase or a subscription answers to it. From then on the slug never moves.
 
 ## Create an offer
 

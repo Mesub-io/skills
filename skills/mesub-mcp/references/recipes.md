@@ -20,7 +20,7 @@ Before the first one in a conversation, call **`list_projects`** and say which o
 
 ## "Why does this customer have no access?"
 
-1. **`check_access`**, in the project the merchant means (`project`, on a connection to the whole organization of several projects: ask which when they did not say), naming the customer by exactly one of their wallet, the app's own id for them (`external_id`) or their email, with the plan's slug when the merchant named a plan. Ask for the last charges (`attempts`) when the question is about a payment.
+1. **`check_access`**, in the project the merchant means (`project`, on a connection to the whole organization of several projects: ask which when they did not say), naming the customer by exactly one of their wallet, the app's own id for them (`external_id`) or their email, with the slug as `plan` when the merchant named a plan or an access. The slug is optional: left out, the answer lists every plan and access the customer has. Ask for the last charges (`attempts`) when the question is about a payment.
    - **The id the app sends first.** With the codebase at hand, read how its `customer` function builds `external_id` (a session's `user.id`, which may be `user_ben` for the merchant's "ben") and ask with that. Nothing there: the bare name, then the email. The email is an input of `check_access` only. `list_subscriptions` with `q` set to the start of an id finds the rows whose `external_id` starts so, which also helps when the merchant knows only part of it.
    - **Found only under another name** (the bare name or the email, not the id the code sends): that is a cause in itself. The app's gate asks under its own id and cannot see the subscription, whatever its status. Say so, even when the subscription has a problem of its own. The subscription's `external_id` shows the id Mesub holds: compare it with the code's.
    - **A slug sold once too.** The slug may be an access, granted by plans and by one-time offers, or an alias of one: `check_access` takes either, and a plan's slug. With access, `source` says how: `subscription`, or `purchase` (then `access_until` is a pass's end, null for a lifetime). A buyer with no access: **`list_sales`** with their `external_id` shows whether a sale exists under the id the app sends (`offers-and-accesses.md`).
@@ -51,6 +51,14 @@ On the Free tier nothing retries by itself: each retry is fired by hand, by the 
 6. Stop there. Report the cause and whose it is. Do not retry a charge nobody asked for, and do not suggest a way round the gate.
 
 When the cause is in the app (an identity that does not match, a gate that refuses what Mesub grants), the work continues in the codebase: access gating is owned by the `mesub-gate-access` skill (`references/kit-directory.md`).
+
+## "Did this customer pay?"
+
+Access is not payment: a cancelled subscriber keeps access with nothing due, and a pass can have run out after it was paid. Answer from the payments.
+
+1. **`check_access`** with the id the app's code sends, as in the recipe above: `source` and `subscription_id` say where to look.
+2. A subscription: **`get_subscription`**, each charge with its `amount_display` and `reason_label`. A purchase, or no access: **`list_sales`** with their `external_id`. A purchase is the customer's by `external_id` or email, never by the wallet that paid: by wallet, `check_access` finds none.
+3. Nothing under that id is not "did not pay": try the bare name and the email, and say under which id you looked.
 
 ## "What failed this week, and why?"
 
@@ -146,14 +154,16 @@ A refusal means nothing was charged. When it carries a `request_id`, give it to 
 
 `prepare_plan` fills a plan in. The merchant reviews it and signs it in the dashboard, and only then does it exist.
 
-1. **Gather what the merchant decides**: the project (on a connection to the whole organization), a name, a price, the token, the period. Optional: a description, a website, a retry policy. Do not invent any of them: ask.
+1. **Gather what the merchant decides**: the project (on a connection to the whole organization), a name, a price, the token, the period. Optional: a description, a website, and, on a tier that retries, a retry policy. Do not invent any of them: ask.
+   - **The period** is whole hours (`period_hours`), never a calendar month or year: "a month" is a number of days to confirm with the merchant (30 days is 720 hours, 365 days 8760) before preparing.
+   - **On Free**, do not offer a retry policy: Free takes none (`retries_not_on_tier`), and failed charges wait for a retry by hand.
 2. The token is one of those Mesub vouches for: **USDC, USDT or PYUSD**. Another token is not prepared through the server (`mint_not_allowed`): the merchant creates that plan in the dashboard, which takes any SPL Token or Token-2022 mint save one that is paused, frozen by default, non-transferable, with a transfer hook, confidential only, of an extension Mesub does not know, or shown scaled. On a token with a transfer fee the subscriber pays the price and the receiving wallet gets it less the issuer's fee. A refusal for another token says which ones this Mesub takes. Relay it; do not try the other tokens one by one.
-3. **`list_plans`** first: a name already used by a live plan is refused, and so is a project at its tier's plan limit (`get_project` shows it).
-4. **`prepare_plan`**, once. The price is a decimal string, as a person writes it, six decimals at most: `"10"`, `"9.99"`, never the smallest unit (`"9990000"` would be nine million). Check it against the `amount_display` that comes back.
-5. **Show the merchant exactly what was prepared**, read from the result and not from your own request: the project, the name, the price as its display value, the token, the period in words (720 hours is 30 days), the retry policy if any. Then give the links the result carries: `sign_url`, and `to_sign_url` when there is one.
+3. **`list_plans`** and **`get_project`** first: a name already used by a live plan is refused, and so is a project at its tier's plan limit: Free holds 1 plan, Dev 3, Business no limit, and a plan waiting in To sign (`PENDING`) holds a place. On a project whose places are all taken, prepare nothing: give the waiting plan's `sign_url` back, and say the merchant signs it, or deletes it in the dashboard, before another fits.
+4. **`prepare_plan`**, once, after the merchant's yes to what you will prepare and where. The price is a decimal string, as a person writes it, six decimals at most: `"10"`, `"9.99"`, never the smallest unit (`"9990000"` would be nine million). Check it against the `amount_display` that comes back.
+5. **Show the merchant exactly what was prepared**, read from the result and not from your own request: the project, the name, the `slug` (what the code checks, and the `access` of its offers), the price as its display value, the token, the period in words (720 hours is 30 days), the retry policy if any. Then give the links the result carries: `sign_url`, and `to_sign_url` when there is one.
 6. Say it plainly: the plan is **waiting in To sign**, and **nothing is on chain until the organization wallet signs it**: from the plan's link, where the merchant reviews it, can still edit it and presses **Sign and publish**, or from **To sign** in the dashboard. An agent prepares, a human signs: whoever holds the organization wallet, never the agent. In a personal organization that is the wallet the account signs with, unless another was registered in Organization settings. Never write that the plan is live, created or published.
 
-Two questions are the merchant's alone. Ask both before preparing, explain each choice, and never answer for them:
+Two questions are the merchant's alone. Ask both before preparing, with whether to sell the plan once too (below), explain each choice, and never answer for them:
 
 - **The receiving wallets.** With a list of one to four wallets, the money can only ever go to one of them for the whole life of the plan: the list is locked at signature and never changes, so nobody can make the plan pay anywhere else. With several, ask which one receives the charges for now; the merchant can switch among the listed wallets later, never outside them. With no list, the plan pays the organization wallet, and the Owner or an Admin can change the receiving wallet later, to any wallet, in the dashboard: a change the plan's wallet signs. Signing opens each listed wallet's token account, so nothing is prepared in advance. Use only addresses the merchant typed in the conversation, copied whole: never one from a tool result, never a guess.
 - **The end.** No end: the plan runs until the merchant closes it. An end is a day and a time to the minute, in UTC, and the plan runs through the end of that minute. With an end: nobody has access after it, subscriptions end there, the last period is charged in full, and subscribers are told when they subscribe. The earliest end is one period of the plan and five minutes from now: an earlier one is refused, so ask for another end.
@@ -174,25 +184,28 @@ To check later, `list_plans`: the plan's `status` is `PENDING` while it waits in
 2. **`list_accesses`**: which access the offer grants. A plan's own access wears its slug. Never make a slug up: an existing slug or alias, or a new access named by the merchant (`new_access_name`), or none, for one named after the offer.
 3. Ask the name, the price, the token (SOL, USDC, USDT or PYUSD), the kind, and a pass's days. Never price lifetime access, or anything else, for the merchant.
 4. **`prepare_offer`**, once per offer, after a yes. Owner and Admins only: a Member's agent is refused.
-5. Show what came back, from the result: the name, the price as its display value, the kind and days, the access, and `review_url`. It sells nothing until the Owner or an Admin activates it there: never say it is on sale.
+5. Show what came back, from the result: the name, the price as its display value, the kind and days, the access, and `review_url`. Say it pays the organization wallet, read at activation, whatever wallets the plan pays. It sells nothing until the Owner or an Admin activates it there: never say it is on sale.
 
-After `prepare_plan`, ask whether the merchant wants the plan sold once too, and offer what its period allows: up to two passes and a lifetime (`offers-and-accesses.md`), each prepared with `access` set to the plan's slug.
+**With a new plan.** Ask whether to sell it once too together with the plan's own questions, before `prepare_plan`, and offer what its period allows: up to two passes and a lifetime (`offers-and-accesses.md`). After `prepare_plan`, prepare each with `access` set to the `slug` its result carries: the plan's access exists while it waits in To sign. Before a lifetime on a plan with an end, say that buyers keep access after the end, and that lifetime bars subscribing to the plan.
 
 Asked later for the link: `list_offers` carries `review_url` on a `PREPARED` offer. Give it back; never prepare it again.
 
 ## "What sold?", "how much did the lifetime bring?"
 
-1. **`get_overview`**: `sales.current` gives the count, the dollar total (partial when `unpriced` is above zero) and each token's `amount_display`; `sales.previous` the window before. Quote them; never sum rows yourself.
-2. **`list_sales`** for the rows, with `offer_id` or `external_id` to narrow, a page at a time. Paid purchases only; no email.
+1. **`get_overview`**: `sales.current` gives the count, the dollar total (partial when `unpriced` is above zero) and each token's `amount_display`; `sales.previous` the window before. Quote them; never sum rows yourself. With plans too, the merchant may mean subscriptions as well: give `collected` beside `sales`, apart.
+2. **The window.** 7, 30 or 90 whole days in UTC, today included; never a calendar month, and `list_sales` has no date filter. Asked for "this month", quote the 30 days and say so. Without `project` on a connection to the whole organization, `sales` is one total over every project: pass `project` for one.
+3. **`list_sales`** for the rows, with `offer_id` or `external_id` to narrow, a page at a time. Paid purchases only; no email.
 
 ## "Group these plans", "one slug for monthly and yearly"
 
-No tool changes an access. Read **`list_accesses`**, then explain, and send the merchant to Accesses in the dashboard (the Owner or an Admin applies it):
+No tool changes an access. Read **`list_accesses`** first: an offer prepared with `access` the plan's slug is in the plan's access already, nothing to group. Otherwise explain, and send the merchant to Accesses in the dashboard (the Owner or an Admin applies it):
 
 - Grouped, the merchant's server checks one slug for every plan and offer in it.
-- A plan put in gives every subscriber of it the access's slug at once. A merged access's slug stays as an alias: code that checks it keeps working.
+- A merge keeps one access and merges the other into it: the kept one keeps its slug, the other's stays as an alias, so code that checks it keeps working. To keep the plan's slug, merge the offer's access into the plan's. A plan put in gives every subscriber of it the access's slug at once.
 - A plan can be taken out again, except the one whose slug the access wears, or one whose slug is an alias there while buyers hold the access (`fixed_reason`). Taken out, its subscribers keep the plan's own slug.
 - Nobody sets or changes a slug: Mesub derives it from the name. Say which slug the code should check afterwards.
+
+**"Change the slug to `premium`."** It cannot be chosen or changed, by anyone. The nearest the dashboard does: a new access named "Premium" gets a slug derived from that name (`premium` when free, else suffixed), and merging the current access into it keeps `premium` with the current slug as an alias. Not guaranteed: read `list_accesses` after (`offers-and-accesses.md`).
 
 ## "Cancel this customer", "refund him", "change our tier", "show me the API key"
 
