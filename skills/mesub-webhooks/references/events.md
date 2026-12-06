@@ -62,7 +62,7 @@ The body above is the contract since `api_version` `2026-10-02`, and `WebhookEve
 | `subscription.ended` | It is over. `data.end_reason` says why: `cancelled` when a cancellation reached its end, `closed` when the account is closed, `plan_ended` at the end date of its plan, `plan_removed` or `plan_replaced` when the merchant removed or replaced the plan, `closed_elsewhere` when the account was closed outside Mesub | empty; on a cancellation's end, `changed_at` and `end_reason` `cancelled` |
 | `subscription.expired` | A checkout was started and never signed | empty |
 | `subscription.access_granted` | Access started: the subscription grants access now and did not just before. See "Order and access" | `changed_at`, `blocked_reason`, `access_until` |
-| `subscription.access_revoked` | Access ended: it grants none now and did just before | `changed_at`, `blocked_reason`, `access_until` |
+| `subscription.access_revoked` | Access ended: it grants none now and did just before | `changed_at`, `blocked_reason`, `access_until`, `still_has_access`, `source` |
 | `subscription.paused` | A seat was parked: the project holds more subscribers than its tier allows | empty |
 | `subscription.unpaused` | A parked seat is back: the tier has room again | empty |
 | `test` | A test that names no event, as the Mesub MCP server's `send_test_webhook` sends without `event`. The dashboard's **Send test** always sends one of the endpoint's events | empty |
@@ -90,7 +90,8 @@ Sent exactly when the access a subscription grants changes (`data.access`), what
 - `detail.changed_at`: when access changed. For a date that passed (the end of a paid period, of a cancellation, of the plan) it is that date to the millisecond, though the event is written seconds or hours later.
 - `detail.blocked_reason`: why the charges were held when access changed, in the words of `data.blocked_reason`; null when they were not. Keep a default branch: Mesub may add a value.
 - `detail.access_until`: on `access_granted`, the date access ends if a held subscription collects nothing by then, null otherwise (a charge renews it). On `access_revoked`, the date access ended (a paid period, a cancellation, the plan, or a held subscription's access), never after `changed_at`; null when it ended with no date of its own, a stop for example.
-- Both are absent on an event written before Mesub added them: read them as optional, never require them.
+- `detail.still_has_access`, on `access_revoked`: true when the customer still holds the same access through a paid purchase (a lifetime, or a pass not ended at `changed_at`), matched on `data.external_id`, else `data.email`, never the wallet; `detail.source` is then `purchase`, null otherwise (keep a default branch). **Keep that customer's access**: this subscription no longer grants it, the purchase does. A pass running out sends no event, so from then on ask `hasAccess` for that customer rather than keeping a flag.
+- These are absent on an event written before Mesub added them: read them as optional, never require them; without `still_has_access`, ask `hasAccess` before cutting a customer who may have bought.
 - `data` is the subscription at that moment: `data.access`, `data.access_until`, and on a collection blocked on Mesub's or the merchant's side, `data.blocked_since` and `data.blocked_reason`.
 - Granted: the first access, a payment that gives access back after it ended, a comeback, a resume after a cancellation ended. Revoked: stopped, ended, a failed payment on Free, a cancellation or a plan reaching its end, a blocked collection reaching `access_until`.
 - **A renewal paid on time, or a resume while the period runs, sends neither**: access did not change.

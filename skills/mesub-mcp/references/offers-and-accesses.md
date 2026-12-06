@@ -8,6 +8,7 @@ What the server does with things sold once, and with accesses. The tools describ
 - An **offer** sells an access once: `LIFETIME`, or a `PASS` of some days. The server's tools spell kinds and states in upper case (`LIFETIME`, `PREPARED`), the merchant's API in lower case (`lifetime`, `active`): the same values.
 - A **sale** is a paid purchase of an offer, by one customer.
 - `check_access` on the slug answers for both: `source` says `subscription` or `purchase`.
+- **Passes stack**: a pass bought while another of the same access runs starts at its end, so `access_until` is the stacked end. A customer with lifetime access cannot buy a pass of it (`lifetime_already_held`). A customer is named by `external_id`, or by `email` alone when the merchant knows them by email only: ask `check_access` with the same name.
 
 ## Preparing an offer
 
@@ -25,7 +26,7 @@ What the server does with things sold once, and with accesses. The tools describ
 6. **Show what came back**, from the result and not from your request: the project, the name, the price as its display value, the kind and days, the access. Give `review_url`. Say it is prepared and waits for the Owner or an Admin to activate it: never "on sale", "live" or "created".
 7. **Say where it pays**: the organization wallet as it stands at activation, even when the plan of the same access pays a wallet of its own list. No tool changes that.
 
-What no tool chooses: where an offer pays, its slug, a mint off the list. Activating, editing and archiving an offer are the dashboard's.
+What no tool chooses: where an offer pays, its slug, a mint off the list. Activating, editing, deleting and archiving an offer are the dashboard's: a prepared offer nobody activated is deleted there (it frees its place); an active or sold one is only archived, and its buyers keep their access. While nobody paid an offer and no payment of it is on its way, the merchant may move it to another access (the dashboard, or `PATCH /v1/offers/{id}` with `access`); once sold it keeps its access (`offer_access_fixed`), and merging the accesses is the way.
 
 A prepared offer holds one of the tier's offer places until it is activated or archived, like a prepared plan holds a plan place. In a later conversation, a prepared offer carries `prepared_by` and its `review_url` in `list_offers`: give that link back, never prepare it again.
 
@@ -94,7 +95,18 @@ The agent prepares a change, the merchant applies it. `prepare_access_change` ta
 3. **Never prepare what cannot apply**: a plan `fixed` (the one giving the access its slug, `gives_slug`, or `buyers_hold_slug`) cannot be taken out, and an access never merges into itself.
 4. **Call once**: `kind`, `access_id`, and `from_access_id` (merge), `plan_id` (take-out) or `new_name` (rename, the name the merchant gave). On a connection to the whole organization, `project` too.
 5. **Show what came back**, from the result: the change in its words, `preview` (who gains or loses which slug, counts of subscribers and buyers), and `review_url`. Say nothing changed yet. A result unlike the request is `prepared_access_change_mismatch`: no link, tell the merchant to dismiss it.
-6. **Later, `list_access_changes`**: `PENDING` still waits; `STALE` no longer applies (the accesses moved since), with its `reason`, and waits for the merchant to dismiss it; gone from the list means applied or dismissed, which `list_accesses` tells apart. Never prepare the same change again while one waits.
+6. **Later, `list_access_changes`**: `PENDING` still waits; `STALE` no longer applies (the accesses moved since), with its `reason` in words and `stale_code`, and waits for the merchant to dismiss it; gone from the list means applied or dismissed, which `list_accesses` tells apart. Never prepare the same change again while one waits.
+
+| `stale_code` | What happened | What to say or do |
+|---|---|---|
+| `merged_elsewhere` | The access, or the one to merge in, was merged since | `list_accesses` for where it went; prepare again against the kept access, on a yes |
+| `plan_gone` | The plan to take out is no longer in the access | Nothing to take out: `list_accesses` shows where it is |
+| `slug_given` | The access wears the plan's slug: the plan stays | Cannot apply. To part them, merge the other way or leave it |
+| `buyers_hold_slug` | Buyers hold the access and the plan's slug is an alias there | Cannot apply while they hold it: say so, prepare nothing |
+| `slug_taken` | The slug the plan would take back answers for another access, or names another plan or access | Cannot apply as is: show `reason`, the merchant decides in the dashboard |
+| `other` or null | Another rule, or a change gone stale before codes | Relay `reason` as it is |
+
+In every case the merchant dismisses the STALE change from its review page; a server without `stale_code` gives the `reason` only.
 
 **"I want the slug `premium`."** Say plainly that a slug cannot be chosen or changed, by the agent or the merchant. What the dashboard does: a new access the Owner or an Admin creates in Accesses (no tool creates one) gets a slug Mesub derives from its name, `premium` for "Premium" when no plan or access of the project uses it, else with a suffix (`premium-2`). Merging the current access into it (a merge the agent may prepare, the new access as `access_id`) keeps the new access's slug, and the current slug stays as an alias, so the old code keeps working. Say that `premium` is not guaranteed, and read `list_accesses` after for the slug it got.
 

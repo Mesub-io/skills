@@ -22,7 +22,7 @@ Pass: one call per product, `hasAccess` (awaited) or a guard, with the access's 
 
 ## 4. Never twice, in the front
 
-Pass: a customer with lifetime access (`source` `purchase`, `access_until` null) is shown that they own it, not a buy button nor that access's plans. A pass holder may be offered to extend.
+Pass: a customer with lifetime access (`source` `purchase`, `access_until` null) is shown that they own it, not a buy button nor that access's plans. A pass holder may be offered to extend, never a lifetime holder a pass. A link made by `email` alone is for a customer the app knows by email only, and the gate asks with that same `{ email }`.
 
 ## 5. It compiles
 

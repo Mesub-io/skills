@@ -9,7 +9,7 @@
 
 One call per product, never one per source. An offer sold alone (an access with no plan) is gated the same way, with its access's slug.
 
-`customer` is `{ external_id }`, as the checkout link was made for it. A purchase made for another id, or for none, is not this customer's.
+`customer` is `{ external_id }`, as the checkout link was made for it, or `{ email }` for a link made by email alone. A purchase made for another id is not this customer's, and one carrying an `external_id` never answers for `{ email }`.
 
 ## What the answer adds
 
@@ -25,7 +25,8 @@ When both exist, access runs to the later of the two dates, and lifetime wins.
 
 ## Passes and lifetime
 
-- **A pass** runs `access_days` from its payment. Bought again before it ends, the new days start at the end of the current pass, so `access_until` moves out.
+- **A pass** runs `access_days` from its payment. Passes of the same access (an alias's included) stack: bought again before the running one ends, the new days start at its end, so `access_until`, on the answer and on the purchase, is the stacked end.
+- **A lifetime holder cannot buy a pass** of that access: the checkout refuses it (`lifetime_already_held`).
 - **Lifetime** never ends: `access_until` is null.
 - Access starts the moment the purchase is `paid`, and goes to the customer named in the purchase, never to the wallet that paid.
 - An offer archived or stopped later takes nothing away from paid purchases.
@@ -44,3 +45,7 @@ else showUntil(answer.access_until); // a pass or a subscription
 - A customer with lifetime access is not offered the same offer again, nor a plan of that access: Mesub refuses both.
 - A pass holder may be offered to extend: buying again adds the days at the end.
 - `access` throws when Mesub cannot answer: it is for a screen. The gate uses `hasAccess` or a guard, which fall back during an outage, a lifetime answer included.
+
+## A buyer whose subscription ends
+
+An app that drives access from the subscription events must not cut a customer who also bought: on `subscription.access_revoked`, `detail.still_has_access` true (and `detail.source` `purchase`) means a paid purchase of the same access still grants it. Keep them in, and let `hasAccess` say when the purchase ends: a pass running out sends no event. Absent on an older event: ask `hasAccess`.

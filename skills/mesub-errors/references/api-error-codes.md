@@ -187,4 +187,15 @@ A token with a transfer fee is accepted: the subscriber pays the plan's amount a
 |---|---|---|---|---|
 | `event_not_found` | 404 | no | No event of the project under that id in the last 30 days, or one from before `available_since` | Nothing to catch up on that id: read the subscription for its state now |
 
+## Offers and checkout links (`/v1/offers`)
+
+A few of the codes selling once adds; the whole list is with the `mesub-sell-access` skill and the API reference.
+
+| API code | Status | Wait | What it means | What to do |
+|---|---|---|---|---|
+| `customer_required` | 400 | no | A checkout link with neither `external_id` nor `email` | Name the customer: `external_id` from the session, or `email` for one known by email only |
+| `offer_already_paid` | 409 | no | The customer paid this lifetime offer already | Not a failure: show that they own it |
+| `lifetime_already_held` | 409 | no | A pass, and the customer holds lifetime access to what it grants | Nothing to buy: show that they own it, not the pass |
+| `offer_access_fixed` | 409 | no | `access` on `PATCH /v1/offers/{id}`, and someone paid the offer or a payment of it is on its way | Its access stays: the user merges the accesses in the dashboard instead |
+
 A code that is not in this file: fall back on its status and on `retryable`, and read the errors page named in `docs.md`.

@@ -6,14 +6,14 @@
 
 | Field | Required | What it is |
 |---|---|---|
-| `external_id` | always send it | Your own id for the user, from the verified session. Access goes to this customer |
-| `email` | no | Where Mesub sends its receipt. Never verified by Mesub |
+| `external_id` | one of the two | Your own id for the user, from the verified session. Access goes to this customer |
+| `email` | one of the two | Where Mesub sends its receipt. Without `external_id`, the customer too. Never verified by Mesub |
 | `success_url` | no | Where the buyer lands once paid |
 | `cancel_url` | no | Where the buyer goes when they leave the page |
 
 The answer is the purchase, `open`, with `url`, its checkout page: redirect the buyer there. Check the field in the installed SDK or the API reference before writing the call.
 
-- **A link without `external_id` is not refused**, and that is the trap: the purchase gets paid, but no customer your app can name gets the access, and each call opens a new purchase instead of handing back the open one.
+- **Name the customer.** Neither `external_id` nor `email` is refused, `400 customer_required`. Prefer `external_id`, from the session. A customer known by email only (no account of the app's) is named by `email` alone: their access, their lifetime paid once and their passes then go by that email, among the purchases carrying no `external_id`. A purchase made with an `external_id` is never an email-only customer's, whatever email it carries: ask `hasAccess` with the same name the link was made with.
 - **One receipt or two.** Given `email`, Mesub mails the buyer a receipt once paid. A thank-you mail of the app's own on `purchase.paid` makes two: leave `email` out to send only the app's.
 
 - **Asking again is safe.** For the same customer, email and URLs, Mesub hands back their open purchase rather than a new one. Make the link when the buyer clicks, not ahead.
@@ -30,7 +30,7 @@ The answer is the purchase, `open`, with `url`, its checkout page: redirect the 
 
 - **The network fee** is 0.01 USDC, USDT or PYUSD on a price in those tokens; on a price in SOL, the few lamports the transaction costs. The buyer pays it in the same transaction. A buyer paying in a token needs no SOL.
 - **Mesub takes no fee on sales.** The merchant's wallet receives the whole price, and Mesub never holds the money.
-- **Never twice.** A customer who paid an offer cannot pay it again: the page tells them they have it, and Mesub builds and signs nothing more for them, on an old tab, a second device or a double click alike. A pass can be bought again while it runs: the new days start at the end of the current pass.
+- **Never twice.** A customer who paid an offer cannot pay it again: the page tells them they have it, and Mesub builds and signs nothing more for them, on an old tab, a second device or a double click alike. A pass can be bought again while it runs: the new days start at the end of the customer's passes of that access still running (an alias's included), and the page says until when. A customer holding lifetime access to what a pass grants cannot buy the pass: the link is refused `409 lifetime_already_held`, and an old link's page says they have it.
 - **A subscriber who buys lifetime access** keeps their subscription: the success page offers to cancel it, nothing is automatic.
 
 ## A purchase
@@ -48,8 +48,12 @@ The answer is the purchase, `open`, with `url`, its checkout page: redirect the 
 | `amount_to_merchant` | What the merchant's wallet received; null until paid |
 | `tx_id` | The transaction that paid it; null until paid |
 | `access_kind` | `lifetime` or `pass` |
-| `access_until` | On a pass, when this purchase's access ends; null for lifetime, and until paid |
+| `access_until` | On a pass, when this purchase's access ends, stacked: a pass paid before the customer's current one ends starts at that end, so it is not `paid_at` plus the days. Null for lifetime, until paid, and once refunded in full |
 | `paid_at`, `created_at` | ISO 8601 dates |
+
+## Find a customer's purchases
+
+`GET /v1/purchases`, paid ones by default (`status`: `paid`, `open`, `expired`, `all`), newest first, paged with `limit` and `starting_after`. Filters: `offer` (an id), `access` (a slug or alias), `external_id` (exactly), `email` (exactly, any case: every purchase carrying it, with an `external_id` or not), `from` and `to`. `GET /v1/purchases/{id}` reads one. Each also carries `offer_name`, `token`, `amount_usd` and `expires_at`. For a gate, never these: `hasAccess` already adds the passes up.
 
 ## The events
 
@@ -80,7 +84,11 @@ The gate never reads these: it asks `hasAccess`, which already knows.
 
 | Code | Status | When |
 |---|---|---|
+| `customer_required` | 400 | Neither `external_id` nor `email`: name the customer |
 | `offer_not_found` | 404 | No offer of the project under that id |
+| `offer_already_paid` | 409 | The customer paid this lifetime offer already: show "you own it" |
+| `lifetime_already_held` | 409 | A pass, and the customer holds lifetime access to what it grants: nothing to buy |
+| `offer_archived`, `offer_stopped` | 409 | The offer sells nothing more |
 | `purchase_in_flight` | 409, retryable | A payment of the purchase was sent and has no outcome yet: nothing more is built. Retry in a minute |
 | `purchase_held` | 409 | A payment landed but is held for Mesub to look at |
 | `purchase_paid` | 409 | The purchase is paid already: nothing more is built |

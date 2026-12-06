@@ -57,7 +57,7 @@ Anything else is thrown and ends as a 500: a refused API key, an unknown slug, a
 
 - **`customer` comes from a session the app verified**, never from the query, the body, a header or a wallet the page sends. Why: whoever types a customer's id would get their access. Name them as the widget routes do, or nothing is found.
 - **Gate on `access`, never on `status`.** A `cancelled` subscription still grants until its paid period ends, an `unpaid` one may or may not, a buyer has no subscription status: `references/answer-and-statuses.md`.
-- **One call per slug, never one per source.** `source` (`subscription` or `purchase`) and `access_until` (null for life) are for a screen.
+- **One call per slug, never one per source.** `source` (`subscription` or `purchase`) and `access_until` (null for life, passes stacked) are for a screen.
 - **Always `await hasAccess`.** An unawaited promise is truthy: everyone gets in.
 - **Never turn an error into "not subscribed".** No `try` that returns `false`, no `.catch(() => false)`. Why: the SDK already answers for an outage; what is left is a broken integration, which would lock every customer out.
 - **Keep 402 and 503 apart, in the front too.** A 503 shown as "please subscribe" tells a paying customer they are not.

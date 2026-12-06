@@ -27,7 +27,7 @@ This skill writes a webhook handler that cannot be forged, acts once per event, 
 
 ### What to hold first
 
-1. **Only two events say whether a customer has access**: `subscription.access_granted` and `subscription.access_revoked`, applied by `sequence`. Mesub sends them; an app that does not apply them asks `hasAccess` instead. The others are for side effects: a mail, a row for support.
+1. **Only two events say whether a customer has access**: `subscription.access_granted` and `subscription.access_revoked`, applied by `sequence`; on `access_revoked`, `detail.still_has_access` true means a purchase keeps the access. An app that does not apply them asks `hasAccess` instead. The others are for side effects: a mail, a row for support.
 2. **The route is public**, so the signature is the only thing that tells Mesub from anyone else.
 3. **The signing secret is per endpoint**, starts with `whsec_` and is not the API key.
 
@@ -43,8 +43,8 @@ This skill writes a webhook handler that cannot be forged, acts once per event, 
 ### Rules that are never negotiable
 
 - **Verify before anything else, on the raw body.** The signature covers the exact bytes sent: a parsed body no longer matches. Express: `express.raw` on the route. Next.js: `await request.text()`. NestJS: `req.rawBody`.
-- **Trust only the event the check returns.** Never read the request body any other way. Why: an unverified body is whatever a stranger typed, and it can name any subscriber.
-- **Answer 400 on `invalid_webhook` only, and let every other error fail.** A catch-all that answers 200 turns the check off. A `TypeError` is a fault of the server (a parsed body, a missing secret), not a bad delivery.
+- **Trust only the event the check returns.** Never read the request body any other way. Why: an unverified body can name any subscriber.
+- **Answer 400 on `invalid_webhook` only, and let every other error fail.** A catch-all 200 turns the check off. A `TypeError` is a fault of the server (a parsed body, a missing secret), not a bad delivery.
 - **Never ask for the signing secret in the conversation, never write its value, never log it** nor the `webhook-signature` header. No browser prefix. A secret in a chat or a commit is leaked.
 - **Deduplicate on the event's `id`** with one atomic write, released when the handling fails. Why: an event can arrive twice; an id kept after a failure drops the retry.
 - **Answer a 2xx within 10 seconds, before slow work.** Anything else, a redirect included, fails. Mesub retries for about three days, then disables the endpoint.
@@ -53,7 +53,7 @@ This skill writes a webhook handler that cannot be forged, acts once per event, 
 - **Catch up with `GET /v1/events`** after an outage or a disabled endpoint: the same bodies, 30 days. `references/delivery.md`.
 - **Keep a `default` branch that acknowledges.** Mesub may add a type, and a 500 on an unknown type ends with a disabled endpoint.
 - **Ignore test deliveries** (`"test": true`, subscription `sub_test`) before any side effect.
-- **Keep the route out of the app's login, CSRF check and redirects.**
+- **Keep the route out of login, CSRF and redirects.**
 - **A value the project lacks** (the flag or table the user names, a support channel): build against a named placeholder marked `ADAPT`, and say so. Never stop to ask, never invent one silently.
 - **`subscription.renewal_upcoming` is a reading, not a promise**, never sent for a plan's last period: `references/events.md` before its branch.
 
