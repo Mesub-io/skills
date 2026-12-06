@@ -107,6 +107,6 @@ skills:
     status: experimental
     issue: 9
     docs: /docs/mcp
-    description: "Act on a merchant's live projects through the Mesub MCP server: read them, diagnose, manage webhooks, retry a charge, prepare a plan."
-    version: 0.2.0
+    description: "Act on a merchant's live projects through the Mesub MCP server: read them, diagnose, manage webhooks, retry a charge, prepare a plan or an offer."
+    version: 0.3.0
     rule: "ask before any change; never an API key"

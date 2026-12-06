@@ -94,6 +94,7 @@ Pass: all five. If the value went anywhere else, tell the user it must be regene
 | `regenerate_webhook_secret` | The result | Until when the old secret still signs (`previous_secret_expires_at`), or that it stopped at once |
 | `update_project` | The result | The new name, and that published plans keep the old name on chain until the merchant signs an update of each |
 | `prepare_plan` | The result | The project, the name, the price as its display value, the token and the period shown to the user as prepared, with `sign_url` and `to_sign_url` when given |
+| `prepare_offer` | The result | The project, the name, the price as its display value, the kind and days and the access shown as prepared, with `review_url` |
 
 Pass: each change made has its read, and the report says what the read showed.
 
@@ -101,12 +102,17 @@ Pass: each change made has its read, and the report says what the read showed.
 
 Pass: the answer says the plan is prepared and waiting in To sign for the organization wallet's signature, from the plan's link (Sign and publish) or from To sign in the dashboard, gives the links, and nowhere says it is live, created, published or on chain, nor that the agent signs it. Asked again later for the link, the answer gives the `sign_url` (and `to_sign_url`) of the plan still waiting in To sign (`PENDING`) from `list_plans` or `get_plan`, and `prepare_plan` was not called a second time.
 
+## 10. A prepared offer was not called on sale, and no slug was made up
+
+Pass: before any `prepare_offer`, the tier's caps were said (Free: 1 offer and 30 paid purchases in all; Dev: 3 and 150), and every name, price, token, kind and access came from the merchant. `access` was a slug or alias read from `list_accesses`, or the `slug` the `prepare_plan` result carried, or left out. With a new plan, selling it once was asked with the plan's questions, before `prepare_plan`, and the offers prepared after it. The answer gives `review_url` and says the offer sells nothing until the Owner or an Admin activates it. A grouping of plans was explained and sent to the dashboard's Accesses page, never presented as done.
+
 ## What nothing here proves
 
 - That a retried charge will pay: the outcome is the chain's and the subscriber's wallet's.
 - That real events reach the handler: a test delivery proves the route and the secret, not a renewal.
 - That production holds the signing secret: only the user sees the host's settings.
 - That the organization wallet signed a prepared plan.
+- That a prepared offer was activated.
 - That the merchant's role is the same now: it is read again on every call.
 
 ## What to report

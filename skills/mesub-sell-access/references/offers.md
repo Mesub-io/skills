@@ -13,7 +13,7 @@ What a customer gets under one slug, and the plans and offers that grant it. `GE
 | `plans` | Its plans on chain: `slug` and `status` (`active` or `sunset`) |
 | `offers` | Its offers, every status: `id`, `name`, `status` |
 
-A plan joins one access at most. Once a purchase or a subscription answers to a slug, the slug never moves (`access_slug_fixed`).
+Every plan with a slug has its own access from its creation, named after it and wearing its slug, so a plan's slug names an access at once: even before the plan is signed, `access` on an offer takes it, though `plans` lists the plan only once it is on chain. A plan is in one access at most. Accesses are grouped and merged in the dashboard (Accesses): a merged access's slug stays as an alias of the other, and `GET /v1/accesses/{slug}` or `access` on an offer takes an alias as well. No route sets or changes a slug: Mesub derives it from the name, a new access's included (suffixed `-2` and on when taken). Renaming an access never moves its slug; a plan not yet signed, renamed, takes its access's slug along, until a purchase or a subscription answers to it. From then on the slug never moves.
 
 ## Create an offer
 
@@ -23,18 +23,19 @@ A plan joins one access at most. Once a purchase or a subscription answers to a 
 |---|---|---|
 | `name` | yes | What the buyer reads at checkout, 40 characters at most: Latin letters, digits, spaces and `.&'-` |
 | `description` | no | A line under the name, 280 characters at most |
-| `token` | yes | `SOL`, `USDC`, `USDT` or `PYUSD` |
+| `token` | one of the two | `SOL`, `USDC`, `USDT` or `PYUSD` |
+| `mint` | one of the two | Another Solana token, by its mint. Refused for one no payment could move (`mint_*` codes) |
 | `amount` | yes | The price in the token's smallest unit, as a string: `"200000000"` is 200 USDC (6 decimals) |
 | `access_kind` | yes | `lifetime` or `pass` |
 | `access_days` | on a pass | 1 to 3650. Refused on a lifetime |
-| `access` | one of the two | The slug of an existing access of the project. A plan's slug is one only once its access exists |
-| `new_access` | one of the two | `{ name, slug? }`: a new access made with the offer. The slug is derived from the name when left out |
+| `access` | no | The slug of an access of the project, or an alias of one. A plan's slug names its own access |
+| `new_access` | no | `{ name }`: a new access made with the offer, its slug derived from the name. A `slug` is refused. Neither `access` nor `new_access`: a new access named after the offer |
 | `payout_address` | no | Where the payments go. Left out: the organization's team wallet. Another address only if that wallet approved it as a payee of a live plan of the project |
 | `stops_with_plans` | no | Stop selling when the last live plan of its access stops. `true` when left out |
 
 The answer is the offer, `active`: keep its `id`, the checkout route needs it.
 
-`"access":"pro"` answers `access_not_found` while no access wears `pro`, even when a plan does: a plan is not an access until it joins one. For a plan in no access, start with its variants (`POST /v1/plans/{slug}/offers`, below), which make an access wearing the plan's slug; then `POST /v1/offers` with `"access":"<slug>"` for a rung the ladder lacks. Or the user joins the plan to an access in the dashboard. `new_access` with the plan's slug is refused (`slug_names_plan`).
+`"access":"pro"` answers `access_not_found` only when no access of the project wears `pro` or keeps it as an alias. To sell a plan once, `"access":"<plan slug>"` works, or its variants (below) for the usual ladder.
 
 ```bash
 curl -X POST https://api.mesub.io/v1/offers \
@@ -57,7 +58,7 @@ A plan can also be sold once, under its own slug. `GET /v1/plans/{slug}/offer-va
 | any other whole number of days | a pass of one period, lifetime |
 | not a whole number of days | lifetime only |
 
-Passes come prefilled with the plan's price times the periods they hold; `taken` marks a rung its access already sells. Then `POST /v1/plans/{slug}/offers` with `variants` (1 to 3, each with `access_kind`, `access_days` on a pass, and `amount`, the lifetime too: Mesub never prices one; optionally `name`, `description`, `token`, the plan's when left out, and `stops_with_plans`), and optionally `payout_address`. All are created or none. A plan in no access gets one, wearing its slug, so `pro` still names the same thing. The variants live in Mesub only: the plan on chain does not change.
+Passes come prefilled with the plan's price times the periods they hold; `taken` marks a rung its access already sells. Then `POST /v1/plans/{slug}/offers` with `variants` (1 to 3, each with `access_kind`, `access_days` on a pass, and `amount`, the lifetime too: Mesub never prices one; optionally `name`, `description`, `token`, the plan's when left out, and `stops_with_plans`), and optionally `payout_address`. All are created or none, in the plan's access, so `pro` still names the same thing. The variants live in Mesub only: the plan on chain does not change.
 
 ## Statuses
 
@@ -66,6 +67,8 @@ Passes come prefilled with the plan's price times the periods they hold; `taken`
 | `active` | yes | |
 | `stopped` | no | The plans of its access stopped and it stopped with them (`stops_with_plans`) |
 | `archived` | no | Taken down. It frees its place under the tier's cap |
+
+An offer an agent prepared through the Mesub MCP server (`prepare_offer`) is not in `/v1` at all until the Owner or an Admin activates it in the dashboard; while it waits it holds one of the tier's offer places.
 
 Paid purchases keep their access whatever the offer becomes.
 
@@ -79,7 +82,7 @@ Paid purchases keep their access whatever the offer becomes.
 
 Counted apart from plans and subscribers, per project:
 
-| Tier | Active offers | Paid purchases, in total |
+| Tier | Offers, active or prepared | Paid purchases, in total |
 |---|---|---|
 | Free | 1 | 30 |
 | Dev | 3 | 150 |
@@ -95,12 +98,12 @@ A plan's variants count as offers, so on Free a plan can be sold once in a singl
 | `token_not_offered` | 400 | Not a token an offer takes on this network |
 | `offer_amount_required` | 400 | A new token needs its amount in the same call |
 | `variant_not_on_ladder` | 400 | Send a rung `offer-variants` lists |
-| `access_not_found`, `offer_not_found`, `plan_not_found` | 404 | A slug or id that is not of this project: check it in the dashboard. A plan's slug before its access exists too: see Create an offer |
-| `access_slug_taken`, `slug_names_plan` | 409 | The slug is used: pick another, or name the existing access |
+| `access_not_found`, `offer_not_found`, `plan_not_found` | 404 | A slug or id that is not of this project: check it in the dashboard |
+| `access_slug_taken`, `slug_names_plan` | 409 | The name gives a slug already used: pick another name, or name the existing access |
 | `variant_taken` | 409 | Its access already sells that rung: edit or archive that offer |
 | `offer_archived` | 409 | An archived offer changes no more |
 | `offer_terms_fixed` | 409 | A purchase exists: archive and create another |
 | `plan_not_joinable` | 409 | The plan failed or is closed: it grants nothing, so it gets no variant |
-| `plan_without_slug` | 409 | A plan in no access and with no slug: the user puts it in an access in the dashboard first |
+| `plan_without_slug` | 409 | A plan with no slug and in no access: it cannot be sold once until the user puts it in an access in the dashboard |
 | `receiver_approval_required` | 409 | The payout address is not the team wallet nor a payee it approved: the user approves it in the dashboard |
 | `wallet_required`, `team_wallet_required` | 409 | The organization's Owner connects or sets its wallet in the dashboard |
