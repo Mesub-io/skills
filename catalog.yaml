@@ -74,7 +74,7 @@ skills:
     group: build
     status: experimental
     issue: 100
-    docs: /docs/access
+    docs: /docs/offers
     description: Sell access once, for life or as a pass, with offers and checkout links, and gate it with the same slug as a plan.
     version: 0.1.0
     rule: "a checkout link per customer, from the verified session"

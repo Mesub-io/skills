@@ -33,7 +33,7 @@ Every skill of the mesub-skills kit. Each one installs alone and works alone: fo
 - Territory: Sell access once, for life or as a pass, with offers and checkout links, and gate it with the same slug as a plan.
 - Installed if `mesub-sell-access` is among your available skills, or if `npx -y skills list` names it.
 - To install it alone, once the user agrees: `npx -y skills add Mesub-io/skills --skill mesub-sell-access`.
-- If the user declines or it cannot be installed, read https://docs.mesub.io/docs/access instead.
+- If the user declines or it cannot be installed, read https://docs.mesub.io/docs/offers instead.
 - Without it, its one rule still holds: a checkout link per customer, from the verified session.
 
 ## `mesub-webhooks`
