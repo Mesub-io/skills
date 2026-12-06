@@ -41,7 +41,7 @@ This skill makes an agent sell access once: an offer for life or for some days, 
 
 ### Make the offer
 
-The dashboard (Sales) is the simplest place. By the API, `POST /v1/offers` with `name`, `token` (`SOL`, `USDC`, `USDT`, `PYUSD`), `amount` in the token's smallest unit as a string (`"200000000"` is 200 USDC), `access_kind`, `access_days` on a pass, and `access` (an existing access's slug) or `new_access`. A plan's slug is an access only once its access exists: for a plan in none, start with `POST /v1/plans/{slug}/offers` (its ladder: `GET /v1/plans/{slug}/offer-variants`), which makes one wearing the plan's slug. Fields, statuses, edits and refusals: `references/offers.md`.
+The dashboard (Sales) is the simplest place. By the API, `POST /v1/offers` with `name`, `token` (`SOL`, `USDC`, `USDT`, `PYUSD`; `mint` for another), `amount` in the token's smallest unit as a string (`"200000000"` is 200 USDC), `access_kind`, `access_days` on a pass, and `access` (an access's slug or alias; a plan's own access wears its slug) or `new_access`. A plan's ladder: `GET /v1/plans/{slug}/offer-variants`, then `POST /v1/plans/{slug}/offers`. An offer an agent prepares through the MCP server (`prepare_offer`) sells nothing, nor shows in `/v1`, until activated in the dashboard. Fields, statuses, edits and refusals: `references/offers.md`.
 
 ### Send the buyer to pay
 
@@ -51,15 +51,15 @@ From a server route of the signed-in user: `POST /v1/offers/{id}/checkouts` with
 
 - **`external_id` comes from the verified session**, never from the query, the body or the wallet. Why: access goes to the customer named in the purchase, never to the wallet that paid. A link made for nobody gives access to nobody your app can find.
 - **The API key stays on the server.** Make the link in a server route; a buy button calls it. Why: the key sells and reads the whole project.
-- **Gate with the access slug, on the server**, the same way as a plan: a guard or `await mesub.hasAccess(customer, 'pro')`. Never two calls, one per source.
+- **Gate with the access slug, on the server**, as for a plan: a guard or `await mesub.hasAccess(customer, 'pro')`. Never one call per source.
 - **Never store "has bought" as the gate.** Mesub knows the passes that ran out and the ones extended. Ask it.
 - **`purchase.paid` is for side effects**: provisioning, an email. Sent once per purchase; deduplicate on the event id. `@mesub/node` 0.1.7 `webhooks.verify` throws on purchase events: see `references/checkout.md` before handling them.
 - **Never twice.** A customer who paid an offer cannot pay it again: the checkout tells them they have it. A pass is the exception: bought again before it ends, the new days start at the end of the current one. Lifetime access bars subscribing to a plan of it. So show "you own it", not a buy button, when `source` is `purchase` and `access_until` is null.
-- **Lifetime access and a running subscription**: Mesub cancels nothing: the success page offers the buyer to cancel.
-- **The link never expires.** Make one per click anyway: asked again for the same customer, email and URLs, Mesub hands back their open purchase.
-- **Tell the buyer what it costs**: the price plus a network fee, 0.01 USDC, USDT or PYUSD on a price in those tokens, the few lamports the transaction costs on a price in SOL. They need no SOL for a token price. Mesub takes no fee on sales.
-- **Mind the tier.** Free holds 1 active offer and 30 paid purchases in total, Dev 3 and 150, Business no limit. A plan's variants count as offers. Before planning several offers, ask the user the project's tier and count the active ones (`GET /v1/offers`). `offer_cap_reached` (403): archive one or move up.
-- **Branch on the error code, never the message.** Codes: the offers and checkout references.
+- **Lifetime access beside a running subscription**: Mesub cancels nothing; the success page offers the buyer to cancel.
+- **The link never expires.** Make one per click anyway: for the same customer, email and URLs, Mesub hands back their open purchase.
+- **Tell the buyer what it costs**: the price plus a network fee, 0.01 USDC, USDT or PYUSD on a price in those tokens, the transaction's few lamports on a price in SOL. No SOL needed for a token price. Mesub takes no fee on sales.
+- **Mind the tier.** Free holds 1 offer and 30 paid purchases in total, Dev 3 and 150, Business no limit. A plan's variants and prepared offers count. Before planning several, ask the tier and count the active ones (`GET /v1/offers`). `offer_cap_reached` (403): archive one or move up.
+- **Branch on the error code, never the message**: the offers and checkout references.
 
 ### Show where a customer stands
 
