@@ -195,7 +195,9 @@ A few of the codes selling once adds; the whole list is with the `mesub-sell-acc
 |---|---|---|---|---|
 | `customer_required` | 400 | no | A checkout link with neither `external_id` nor `email` | Name the customer: `external_id` from the session, or `email` for one known by email only |
 | `offer_already_paid` | 409 | no | The customer paid this lifetime offer already | Not a failure: show that they own it |
-| `lifetime_already_held` | 409 | no | A pass, and the customer holds lifetime access to what it grants | Nothing to buy: show that they own it, not the pass |
+| `lifetime_already_held` | 409 | no | The customer holds lifetime access to what the offer grants, through any offer of the access | Nothing to buy: show that they own it, not the offer |
+| `purchase_cap_reached` | 409 | no | The project took the paid purchases its tier allows (Free 30, Dev 150, in total) | Not the buyer's: the merchant moves the project up |
+| `offer_stopped`, `offer_archived` | 409 | no | The offer sells nothing more | Take the buy button down |
 | `offer_access_fixed` | 409 | no | `access` on `PATCH /v1/offers/{id}`, and someone paid the offer or a payment of it is on its way | Its access stays: the user merges the accesses in the dashboard instead |
 
 A code that is not in this file: fall back on its status and on `retryable`, and read the errors page named in `docs.md`.

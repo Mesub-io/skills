@@ -26,7 +26,7 @@ When both exist, access runs to the later of the two dates, and lifetime wins.
 ## Passes and lifetime
 
 - **A pass** runs `access_days` from its payment. Passes of the same access (an alias's included) stack: bought again before the running one ends, the new days start at its end, so `access_until`, on the answer and on the purchase, is the stacked end.
-- **A lifetime holder cannot buy a pass** of that access: the checkout refuses it (`lifetime_already_held`).
+- **A lifetime holder cannot buy a pass nor another lifetime** of that access, through any of its offers: the checkout refuses it (`lifetime_already_held`).
 - **Lifetime** never ends: `access_until` is null.
 - Access starts the moment the purchase is `paid`, and goes to the customer named in the purchase, never to the wallet that paid.
 - An offer archived or stopped later takes nothing away from paid purchases.

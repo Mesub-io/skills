@@ -135,7 +135,7 @@ An access's slug answers yes for an active subscription to one of its plans or a
 - **The subscription fields say nothing about a purchase.** Read `source` before `status`, `next_charge_at` and the like: a buyer with no subscription has none to show.
 - **`explain` was written for subscriptions.** Before handing it an answer granted by a purchase, check what the installed version words for it.
 - **A gate needs no code for any of this**: it reads `access`. The outage fallback keeps granting a lifetime answer it saw.
-- **A lifetime holder is not offered the plans nor the passes of that access**: Mesub refuses them a subscription, a second payment, and a pass (`lifetime_already_held`).
+- **A lifetime holder is not offered the plans nor the passes of that access**: Mesub refuses them a subscription, a second payment, a pass and another lifetime (`lifetime_already_held`).
 - **A gate fed by webhooks** keeps a buyer in on `subscription.access_revoked` when `detail.still_has_access` is true (`detail.source` `purchase`): the subscription no longer grants the access, a purchase does. A pass ends with no event: `hasAccess` knows.
 
 `@mesub/node` 0.1.7 hands `source` back as served but does not type it: read it as an optional string.

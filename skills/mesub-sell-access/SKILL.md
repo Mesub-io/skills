@@ -52,13 +52,13 @@ From a server route of the signed-in user: `POST /v1/offers/{id}/checkouts` with
 - **`external_id` comes from the verified session**, never from the query, the body or the wallet. Why: access goes to the customer named in the purchase, never to the wallet that paid.
 - **The API key stays on the server.** Make the link in a server route; a buy button calls it.
 - **Gate with the access slug, on the server**, as for a plan: a guard or `await mesub.hasAccess(customer, 'pro')`. Never one call per source.
-- **Never store "has bought" as the gate.** Mesub knows the passes that ran out and the ones extended. Ask it. Driving access from webhooks: `subscription.access_revoked` with `detail.still_has_access` true keeps a buyer in.
+- **Never store "has bought" as the gate.** Mesub knows which passes ran out: ask it. Driving access from webhooks: `subscription.access_revoked` with `detail.still_has_access` true keeps a buyer in.
 - **`purchase.paid` is for side effects**: provisioning, an email. Sent once per purchase; deduplicate on the event id. `@mesub/node` 0.1.7 `webhooks.verify` throws on purchase events: see `references/checkout.md` before handling them.
-- **Never twice.** A customer who paid an offer cannot pay it again: the checkout tells them they have it. A pass is the exception: bought again, its days stack after the passes still running, and `access_until` is that end. Lifetime access bars a plan of it and its passes (`lifetime_already_held`). So show "you own it", not a buy button, when `source` is `purchase` and `access_until` is null.
+- **Never twice.** A customer who paid an offer cannot pay it again: the checkout tells them they have it. A pass is the exception: bought again, its days stack, and `access_until` is that end. Lifetime access bars its plans, passes and other lifetimes (`lifetime_already_held`). So show "you own it", not a buy button, when `source` is `purchase` and `access_until` is null.
 - **Lifetime beside a running subscription**: Mesub cancels nothing; the success page offers to cancel.
 - **The link never expires.** Make one per click: Mesub hands back the customer's open purchase.
-- **Tell the buyer what it costs**: the price plus a network fee, 0.01 USDC, USDT or PYUSD on a price in those tokens, a few lamports in SOL. Mesub takes no fee on sales.
-- **Mind the tier.** Free holds 1 offer and 30 paid purchases in total, Dev 3 and 150, Business no limit. Variants and prepared offers count: ask the tier, count the active ones (`GET /v1/offers`). `offer_cap_reached` (403): archive one or move up.
+- **Tell the buyer what it costs**: the price plus a network fee, 0.01 USDC, USDT or PYUSD in those tokens, else a few lamports of SOL the wallet must hold. Mesub takes no fee on sales.
+- **Mind the tier.** Free holds 1 offer and 30 paid purchases in total, Dev 3 and 150, Business no limit. Variants and prepared offers count: count the active ones (`GET /v1/offers`). `offer_cap_reached` (403): archive one or move up; `purchase_cap_reached` (409) on a link: move up.
 - **Branch on the error code, never the message**: the offers and checkout references.
 
 ### Show where a customer stands

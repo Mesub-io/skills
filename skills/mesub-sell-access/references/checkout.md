@@ -24,13 +24,15 @@ The answer is the purchase, `open`, with `url`, its checkout page: redirect the 
 ## What the buyer sees and pays
 
 1. The page shows the merchant, the offer, the price, the token, the chain (Solana) and what they get.
-2. They connect a Solana wallet. Mesub checks it holds the price plus the network fee, and says so before building anything if not.
+2. They connect a Solana wallet. Mesub checks it holds the price plus the network fee (in SOL too when the fee is in SOL), and says so before building anything if not.
 3. They sign. Mesub checks the transaction, sends it, waits for it to be final, and marks the purchase `paid`.
 4. They land on `success_url`, with a receipt by email when `email` was given.
 
-- **The network fee** is 0.01 USDC, USDT or PYUSD on a price in those tokens; on a price in SOL, the few lamports the transaction costs. The buyer pays it in the same transaction. A buyer paying in a token needs no SOL.
+- **The network fee** is 0.01 USDC, USDT or PYUSD on a price in those tokens; on a price in SOL or in any other token, the few lamports the transaction costs, in SOL. The buyer pays it in the same transaction. A buyer paying in USDC, USDT or PYUSD needs no SOL; one paying in another token needs a little SOL beside it.
 - **Mesub takes no fee on sales.** The merchant's wallet receives the whole price, and Mesub never holds the money.
-- **Never twice.** A customer who paid an offer cannot pay it again: the page tells them they have it, and Mesub builds and signs nothing more for them, on an old tab, a second device or a double click alike. A pass can be bought again while it runs: the new days start at the end of the customer's passes of that access still running (an alias's included), and the page says until when. A customer holding lifetime access to what a pass grants cannot buy the pass: the link is refused `409 lifetime_already_held`, and an old link's page says they have it.
+- **Never twice.** A customer who paid an offer cannot pay it again: the page tells them they have it, and Mesub builds and signs nothing more for them, on an old tab, a second device or a double click alike. A pass can be bought again while it runs: the new days start at the end of the customer's passes of that access still running (an alias's included), and the page says until when. A customer holding lifetime access to what an offer grants, through any offer of the access, cannot buy a pass or another lifetime of it: the link is refused `409 lifetime_already_held`, and an old link's page says they have it.
+- **The page checks the offer again at payment.** An offer stopped or archived since it opened cannot be paid. An open purchase follows the offer: after a change of price, token or payout address it is closed and reopened at the new terms, unless a payment of it is already on its way.
+- **The tier's paid purchases** (Free 30, Dev 150, in total, a payment on its way counted): past them a new link is refused `409 purchase_cap_reached` and an open page says the offer cannot be bought now. Only moving the project up frees room.
 - **A subscriber who buys lifetime access** keeps their subscription: the success page offers to cancel it, nothing is automatic.
 
 ## A purchase
@@ -87,7 +89,8 @@ The gate never reads these: it asks `hasAccess`, which already knows.
 | `customer_required` | 400 | Neither `external_id` nor `email`: name the customer |
 | `offer_not_found` | 404 | No offer of the project under that id |
 | `offer_already_paid` | 409 | The customer paid this lifetime offer already: show "you own it" |
-| `lifetime_already_held` | 409 | A pass, and the customer holds lifetime access to what it grants: nothing to buy |
+| `lifetime_already_held` | 409 | The customer holds lifetime access to what the offer grants, through any offer of the access: nothing to buy |
+| `purchase_cap_reached` | 409 | The project took the paid purchases its tier allows (Free 30, Dev 150): the merchant moves up |
 | `offer_archived`, `offer_stopped` | 409 | The offer sells nothing more |
 | `purchase_in_flight` | 409, retryable | A payment of the purchase was sent and has no outcome yet: nothing more is built. Retry in a minute |
 | `purchase_held` | 409 | A payment landed but is held for Mesub to look at |
