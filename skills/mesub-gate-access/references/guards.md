@@ -16,7 +16,7 @@ One guard per framework. All three ask the same question as `hasAccess`, within 
 | `client` | no | The `Mesub` client to ask with. Left out, the guard uses one default client built from `MESUB_API_KEY` (and `MESUB_BASE_URL` when set, from 0.1.3), shared by every guard and widget route given none |
 | `onDenied` | no | Answer a refusal yourself: see `refusals.md` in this folder |
 
-`plan` is the first argument of `requirePlan` and `RequirePlan`, and an option of `withMesub`.
+`plan` is the first argument of `requirePlan` and `RequirePlan`, and an option of `withMesub`. It is a slug: a plan's, or an access's, which answers for its plans' subscribers and its offers' buyers alike.
 
 A guard checks its arguments when it is built, so a mistake fails at start-up, not on the first request: no `customer` function, an empty plan, or more than three plans throws a `TypeError`.
 

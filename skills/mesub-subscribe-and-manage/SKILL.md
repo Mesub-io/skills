@@ -1,7 +1,7 @@
 ---
 name: mesub-subscribe-and-manage
 description: Use this skill when an app that already has Mesub set up must let users subscribe, cancel, resume or close a subscription, in React or from the server, even if the user just says "add a cancel button" or "make the pay button match our design". Covers @mesub/react (SubscribeButton, useSubscribe, ManageButton, ManageSubscriptions, useSubscriptions, manageUrl, theming), the routes it calls, and mesub.subscriptions.* (create, transaction, submit, cancel, resume, close).
-compatibility: Node 22 or later for @mesub/node, React 18 or 19 for @mesub/react. Needs a login the app verifies and, for the widget, the routes of @mesub/node mounted on the app's server. Check both packages in package.json and node_modules before use.
+compatibility: Node 22 or later for @mesub/node, React 18 or 19 for @mesub/react. Needs a login the app verifies and, for the widget, the routes of @mesub/node on the app's server. Check both packages in package.json and node_modules.
 license: Apache-2.0
 ---
 
@@ -20,9 +20,9 @@ This skill covers the moments a wallet signs: subscribing, cancelling, resuming,
 
 ## Do not use this skill when
 
-- The project has no Mesub code yet: the packages, the API key and the routes come first.
+- The project has no Mesub code yet: the setup comes first.
 - The task is deciding who may see a paid route or page.
-- The task is receiving Mesub's events, testing, or diagnosing an error code or a failed charge.
+- The task is receiving events, testing, or diagnosing an error code or a failed charge.
 
 ## Core guidance
 
@@ -84,6 +84,7 @@ This skill works alone: never assume another is installed. A task outside it: na
 
 - `mesub-quickstart`: never ask for the API key; `customer` from the verified session.
 - `mesub-gate-access`: gate on the server; an error is never "not subscribed".
+- `mesub-sell-access`: a checkout link per customer, from the verified session.
 - `mesub-webhooks`: verify the raw body's signature; deduplicate on the event id.
 - `mesub-testing`: never mock `@mesub/node`: a seam and `FakeMesub`.
 - `mesub-errors`: branch on `apiCode`, never a message; never loop on `retryable`.
@@ -101,7 +102,7 @@ This skill works alone: never assume another is installed. A task outside it: na
 - `references/plan-token.md`: a plan's token (unverified, Token-2022), `amount_usd`.
 - `references/statuses.md`: the statuses, what each allows, `stop_reason`, blocked charges.
 - `references/docs.md`: the docs pages behind this skill.
-- `references/kit-directory.md`: every skill of the kit, its install and docs.
+- `references/kit-directory.md`: every skill, its install and docs.
 
 ## Assets
 
@@ -117,4 +118,4 @@ This skill works alone: never assume another is installed. A task outside it: na
 
 ## Checks
 
-- `checks/verification.md`: the runbook before saying the work is done.
+- `checks/verification.md`: the runbook before saying it is done.

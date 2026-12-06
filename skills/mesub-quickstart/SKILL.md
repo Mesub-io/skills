@@ -1,7 +1,7 @@
 ---
 name: mesub-quickstart
 description: Use this skill when a project with no Mesub code yet must start taking subscriptions or recurring payments on Solana, even if the user just says "users should pay monthly" or "add a paywall". Covers the first setup of @mesub/node and @mesub/react on Express, Next.js or NestJS (MESUB_API_KEY, mesubRoutes, requirePlan, withMesub, MesubProvider, SubscribeButton), checking it end to end, and the directory of every Mesub skill.
-compatibility: Node 22 or later. Express 4 or 5, Next.js 14 or later (App Router) or NestJS 10 or later. React 18 or 19 for the widget.
+compatibility: Node 22 or later. Express 4 or 5, Next.js 14+ (App Router) or NestJS 10+. React 18 or 19 for the widget.
 license: Apache-2.0
 ---
 
@@ -81,6 +81,7 @@ This skill works alone: never assume another is installed. A task outside it: na
 
 - `mesub-gate-access`: gate on the server; an error is never "not subscribed".
 - `mesub-subscribe-and-manage`: the widget subscribes; never hand-make that flow.
+- `mesub-sell-access`: a checkout link per customer, from the verified session.
 - `mesub-webhooks`: verify the raw body's signature; deduplicate on the event id.
 - `mesub-testing`: never mock `@mesub/node`: a seam and `FakeMesub`.
 - `mesub-errors`: branch on `apiCode`, never a message; never loop on `retryable`.
@@ -90,10 +91,10 @@ This skill works alone: never assume another is installed. A task outside it: na
 ## References
 
 - `references/steps.md`: each of the six steps in full, with its reasons.
-- `references/frameworks.md`: what Express, Next.js and NestJS each need, plus bearer tokens, another origin and the edge runtime.
+- `references/frameworks.md`: what each framework needs, bearer tokens, another origin, the edge runtime.
 - `references/first-run-failures.md`: what is seen on a first run, what it means and what to do.
 - `references/docs.md`: the docs pages behind this skill, and when to read them.
-- `references/kit-directory.md`: every skill of the kit, its install and docs.
+- `references/kit-directory.md`: every skill, its install and docs.
 
 ## Assets
 
@@ -107,8 +108,8 @@ This skill works alone: never assume another is installed. A task outside it: na
 
 ## Scripts
 
-- `scripts/check-setup.mjs`: reads the project and reports whether the packages, the key, the routes, a gated route, the provider and the button are in place. Read-only, no network, never shows a key. Usage above.
+- `scripts/check-setup.mjs`: reads the project and reports whether the packages, the key, the routes, a gated route, the provider and the button are in place. Read-only, no network, never shows a key.
 
 ## Checks
 
-- `checks/verification.md`: the runbook before saying the work is done.
+- `checks/verification.md`: the runbook before saying it is done.

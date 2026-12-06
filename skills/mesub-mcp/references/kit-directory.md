@@ -14,7 +14,7 @@ Every skill of the mesub-skills kit. Each one installs alone and works alone: fo
 
 ## `mesub-gate-access`
 
-- Territory: Gate a route or a page on a plan with the guards and hasAccess, and answer 402 and 503 correctly.
+- Territory: Gate a route or a page on a plan or an access with the guards and hasAccess, for subscribers and buyers alike, and answer 402 and 503 correctly.
 - Installed if `mesub-gate-access` is among your available skills, or if `npx -y skills list` names it.
 - To install it alone, once the user agrees: `npx -y skills add Mesub-io/skills --skill mesub-gate-access`.
 - If the user declines or it cannot be installed, read https://docs.mesub.io/docs/access instead.
@@ -27,6 +27,14 @@ Every skill of the mesub-skills kit. Each one installs alone and works alone: fo
 - To install it alone, once the user agrees: `npx -y skills add Mesub-io/skills --skill mesub-subscribe-and-manage`.
 - If the user declines or it cannot be installed, read https://docs.mesub.io/docs/subscribe instead.
 - Without it, its one rule still holds: the widget subscribes; never hand-make that flow.
+
+## `mesub-sell-access`
+
+- Territory: Sell access once, for life or as a pass, with offers and checkout links, and gate it with the same slug as a plan.
+- Installed if `mesub-sell-access` is among your available skills, or if `npx -y skills list` names it.
+- To install it alone, once the user agrees: `npx -y skills add Mesub-io/skills --skill mesub-sell-access`.
+- If the user declines or it cannot be installed, read https://docs.mesub.io/docs/offers instead.
+- Without it, its one rule still holds: a checkout link per customer, from the verified session.
 
 ## `mesub-webhooks`
 
