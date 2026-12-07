@@ -105,7 +105,7 @@ This skill works alone: never assume another is installed. A task outside it: na
 
 ## References
 
-- `references/fake-mesub.md`: everything the testing entry exports, with defaults.
+- `references/fake-mesub.md`: everything the testing entry exports, with defaults and offers.
 - `references/seams.md`: giving the app the fake's client and the signed-in user.
 - `references/cases.md`: every case of a paid route and the widget routes.
 - `references/webhooks.md`: signed test deliveries and the cases to send.

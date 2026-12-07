@@ -202,7 +202,7 @@ Read **`list_accesses`** first: an offer prepared with `access` the plan's slug 
 
 - Grouped, the merchant's server checks one slug for every plan and offer in it.
 - A merge keeps one access and merges the other into it: the kept one keeps its slug, the other's stays as an alias, so code that checks it keeps working. To keep the plan's slug, merge the offer's access into the plan's. A plan put in gives every subscriber of it the access's slug at once.
-- A plan can be taken out again, except the one whose slug the access wears, or one whose slug is an alias there while buyers hold the access (`fixed_reason`). Taken out, its subscribers keep the plan's own slug.
+- A plan can be taken out again, except the one whose slug the access wears (`fixed_reason`), or one whose slug answers for another access. Buyers do not stop it. Taken out, its subscribers keep the plan's own slug, and buyers keep the access, losing only the plan's slug.
 - Nobody sets or changes a slug: Mesub derives it from the name. Say which slug the code should check afterwards.
 
 **"Change the slug to `premium`."** It cannot be chosen or changed, by anyone. The nearest the dashboard does: a new access named "Premium" gets a slug derived from that name (`premium` when free, else suffixed), and merging the current access into it keeps `premium` with the current slug as an alias. Not guaranteed: read `list_accesses` after (`offers-and-accesses.md`).
