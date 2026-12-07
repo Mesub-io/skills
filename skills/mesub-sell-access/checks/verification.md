@@ -28,7 +28,7 @@ Pass: a customer with lifetime access (`source` `purchase`, `access_until` null)
 
 Run the project's own typecheck and build.
 
-Pass: no new error. Do not silence a type error with a cast, but for the one read of `source` on `@mesub/node` 0.1.7.
+Pass: no new error. Do not silence a type error with a cast. On `@mesub/node` 0.1.7 only, the one read of `source` may take one.
 
 ## 6. The link opens
 

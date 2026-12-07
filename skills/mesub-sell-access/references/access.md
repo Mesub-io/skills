@@ -21,7 +21,7 @@ One call per product, never one per source. An offer sold alone (an access with 
 
 When both exist, access runs to the later of the two dates, and lifetime wins.
 
-`@mesub/node` 0.1.7 hands `source` back as served but does not type it: read it as an optional string. Before relying on any other field of an answer granted by a purchase, read it in the installed package and the API reference.
+`@mesub/node` 0.1.8 types `source` (`AccessSource`, `subscription` or `purchase`, null without access); a source newer than the installed release is handed back as served, so keep a default branch. On 0.1.7 it is untyped: read it as an optional string. Before relying on any other field of an answer granted by a purchase, read it in the installed package and the API reference.
 
 ## Passes and lifetime
 
@@ -35,7 +35,7 @@ When both exist, access runs to the later of the two dates, and lifetime wins.
 
 ```ts
 const answer = await mesub.access({ external_id: user.id }, 'pro');
-const source = (answer as { source?: string | null }).source; // untyped in @mesub/node 0.1.7
+const source = answer.source; // typed from @mesub/node 0.1.8
 
 if (!answer.access) showBuyOrSubscribe();
 else if (source === 'purchase' && answer.access_until === null) showOwned(); // for life: no buy button
