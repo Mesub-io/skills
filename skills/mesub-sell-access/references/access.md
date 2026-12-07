@@ -42,7 +42,7 @@ else if (source === 'purchase' && answer.access_until === null) showOwned(); // 
 else showUntil(answer.access_until); // a pass or a subscription
 ```
 
-- A customer with lifetime access is not offered the same offer again, nor a plan of that access: Mesub refuses both.
+- A customer with lifetime access is not offered the same offer again, nor a plan of that access: Mesub refuses both (`offer_already_paid` or `lifetime_already_held` on the link, `lifetime_access_held` on `POST /v1/subscriptions` for a customer named by `external_id`).
 - A pass holder may be offered to extend: buying again adds the days at the end.
 - `access` throws when Mesub cannot answer: it is for a screen. The gate uses `hasAccess` or a guard, which fall back during an outage, a lifetime answer included.
 

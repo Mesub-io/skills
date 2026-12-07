@@ -87,7 +87,8 @@ No tool does any of these, and Mesub gives an agent no other way to them. Asking
 | Delete a project or a plan | The dashboard |
 | Close a plan, or change the end of a plan already signed | The dashboard |
 | Change which wallet a signed plan pays | The dashboard, by the Owner or an Admin, and only among the wallets locked at signature when there is a list |
-| Activate, edit or archive an offer, or choose where it pays | The dashboard, by the Owner or an Admin. `prepare_offer` only fills one in, `PREPARED` |
+| Activate an offer; edit, move, archive or delete one, or put a stopped or archived one on sale again; choose where it pays | The dashboard, by the Owner or an Admin, or the merchant's own server with its API key (`mesub-sell-access`). `prepare_offer` only fills one in, `PREPARED` |
+| Make a checkout link for a customer | The merchant's own server, with its API key, for the signed-in customer (`mesub-sell-access`) |
 | Apply or dismiss an access change, or create an access | The dashboard, Accesses, by the Owner or an Admin. `prepare_access_change` only prepares a merge, a take-out or a rename, `PENDING` |
 | Set, choose or change a slug | Nowhere: Mesub derives a slug from a name. Renaming an access never changes it; only a plan waiting in To sign, renamed before signing, takes a new one while no customer holds it. A new access's slug derives from the name given it (`offers-and-accesses.md`) |
 | Resend an old webhook delivery | The dashboard, on the endpoint's deliveries |
@@ -108,6 +109,7 @@ The server acts on the project. It writes no code. These are the other skills' w
 |---|---|
 | The route that receives webhooks: the check on the raw body, deduplication, retries | `mesub-webhooks` |
 | Gating a route or a page on a plan, the 402 and the 503 | `mesub-gate-access` |
+| Offers and checkout links in the app's code, a buy button | `mesub-sell-access` |
 | The subscribe and manage windows, and the server routes they call | `mesub-subscribe-and-manage` |
 | First setup of a project that has no Mesub code | `mesub-quickstart` |
 | Tests of the integration without the chain | `mesub-testing` |

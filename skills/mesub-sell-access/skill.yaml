@@ -11,6 +11,8 @@ owns:
   - purchases, their statuses, and the purchase.paid event
   - never paying twice, and extending a pass
   - the tier's caps on offers and purchases
+  - putting an offer on sale again, and the payout's token account
+  - the purchase mails to the buyer and the merchant
 use_when:
   - an app must sell lifetime access or a pass, alone or beside a plan
   - a plan must also be sold once, as a pass or for life

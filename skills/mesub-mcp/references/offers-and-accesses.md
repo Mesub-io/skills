@@ -24,9 +24,9 @@ What the server does with things sold once, and with accesses. The tools describ
 4. **The token** is SOL, USDC, USDT or PYUSD, by its symbol. Another mint: the merchant creates the offer in the dashboard. The price is a decimal string as a person writes it (`"49.99"`), never the smallest unit, never 0.
 5. **`prepare_offer`, once.** Say before calling that it needs the Owner's or an Admin's role: a Member's agent is refused (`role_required`).
 6. **Show what came back**, from the result and not from your request: the project, the name, the price as its display value, the kind and days, the access. Give `review_url`. Say it is prepared and waits for the Owner or an Admin to activate it: never "on sale", "live" or "created".
-7. **Say where it pays**: the organization wallet as it stands at activation, even when the plan of the same access pays a wallet of its own list. No tool changes that.
+7. **Say where it pays**: the organization wallet as it stands at activation, even when the plan of the same access pays a wallet of its own list. No tool changes that. Activation needs that wallet to hold an account for the offer's token (SOL needs none): without one it is refused (`receiver_account_missing`), and the dashboard opens it, the wallet paying its rent once.
 
-What no tool chooses: where an offer pays, its slug, a mint off the list. Activating, editing, deleting and archiving an offer are the dashboard's: a prepared offer nobody activated is deleted there (it frees its place); an active or sold one is only archived, and its buyers keep their access. While nobody paid an offer and no payment of it is on its way, the merchant may move it to another access (the dashboard, or `PATCH /v1/offers/{id}` with `access`); once sold it keeps its access (`offer_access_fixed`), and merging the accesses is the way.
+What no tool chooses: where an offer pays, its slug, a mint off the list. No tool activates, edits, archives or deletes an offer, puts a stopped or archived one on sale again, or makes a checkout link: the dashboard does, by the Owner or an Admin, and the merchant's own server with its API key (`mesub-sell-access`). A prepared offer nobody activated is deleted there (it frees its place); an active or sold one is only archived, its buyers keeping their access, and can be put on sale again with the same payout. While nobody paid an offer and no payment of it is on its way, the merchant may move it to another access (the dashboard, or `PATCH /v1/offers/{id}` with `access`); once sold it keeps its access (`offer_access_fixed`), and merging the accesses is the way.
 
 A prepared offer holds one of the tier's offer places until it is activated or archived, like a prepared plan holds a plan place. In a later conversation, a prepared offer carries `prepared_by` and its `review_url` in `list_offers`: give that link back, never prepare it again.
 
@@ -63,7 +63,7 @@ On Free, say it plainly: only one fits, and 30 paid purchases in all, not a mont
 
 ## Sales
 
-- **`list_sales`**: the paid purchases, newest first, a page at a time (`has_more`, then `starting_after`). Filter by `offer_id` or a customer's `external_id`. Each row: the offer, the access slug, `external_id` (null when the checkout named nobody), the wallet that paid, `amount_paid_display`, `amount_refunded_display`, the transaction, `paid_at`. Open, expired and cancelled purchases are not sales. No email, ever.
+- **`list_sales`**: the paid purchases, newest first, a page at a time (`has_more`, then `starting_after`). Filter by `offer_id` or a customer's `external_id`. Each row: the offer, the access slug, `external_id` (null when the checkout named nobody), the wallet that paid, `amount_paid_display`, `amount_refunded_display`, the transaction, `paid_at`. Open and expired purchases are not sales; a purchase is never cancelled. No email, ever.
 - **Totals** are not in `list_sales`. `get_overview` carries `sales`: `current` (`count`, `amount_usd`, `unpriced`, `by_token` with each token's `amount_display`) and `previous` (`count`, `amount_usd`) for the window before. `sales` null: the API does not serve it yet. `unpriced` above zero: the dollar sum is partial. Quote the figures; never add rows of `list_sales` up yourself.
 - **No calendar month.** `get_overview`'s window is 7, 30 or 90 whole days in UTC, today included; `list_sales` has no date filter. Asked for "this month", quote the 30 days and say it is that window, not the calendar month.
 - **Which projects.** Without `project`, on a connection to the whole organization, `sales` is one total over every project it reaches, not split by project: pass `project` for one. With `plan_id`, only the offers of that plan's access count.
@@ -85,14 +85,14 @@ The agent prepares a change, the merchant applies it. `prepare_access_change` ta
 
 - Put a plan in an access (in practice, merge the plan's access into the other): every subscriber of that plan answers to the access's slug at once.
 - A merge has a direction: one access is kept, the other merged into it. The kept one keeps its slug and its name; the merged one leaves the lists, its plans and offers move over, and its slug stays as an alias of the kept one (`aliases`), so code that checks it keeps working, and whoever held either holds both. To keep a plan's slug, keep the plan's access and merge the other into it: for "Pro" and a lifetime sold in an access of its own, merge the offer's access into the plan's. Buyers holding an access do not stop a merge.
-- A plan can be taken out again, except the one whose slug the access wears (`fixed_reason` `gives_slug`), and one whose slug is an alias there while buyers hold the access (`buyers_hold_slug`). Taken out, its subscribers keep the plan's own slug and lose only what the grouping gave them.
+- A plan can be taken out again, except the one whose slug the access wears (`fixed_reason` `gives_slug`). Buyers holding the access do not stop it: they keep the access and lose only the plan's slug. Taken out, its subscribers keep the plan's own slug and lose only what the grouping gave them. Taking a plan out never stops an offer.
 - Nobody sets or chooses a slug, the merchant included: Mesub derives it from the name. Renaming an access changes its name, never its slug. The one move: a plan waiting in To sign, renamed before signing, takes its own access's slug along while no customer holds it. `slug_fixed` true means a customer holds it: from then on it never changes.
 
 **Preparing it, step by step:**
 
 1. **`list_accesses`** for the ids: each access's `id`, and its plans' `id`, `fixed` and `fixed_reason`. Never make an id up.
 2. **Explain and ask.** Say what applying it changes, from the rules above: on a merge which slug is kept (the target's, `access_id`) and that the other access's slug and aliases answer for it as aliases; on a take-out that its subscribers keep the plan's own slug and lose the access's; on a rename that the slug stays. Prepare it only on the merchant's yes.
-3. **Never prepare what cannot apply**: a plan `fixed` (the one giving the access its slug, `gives_slug`, or `buyers_hold_slug`) cannot be taken out, and an access never merges into itself.
+3. **Never prepare what cannot apply**: a plan `fixed` (the one giving the access its slug, `gives_slug`) cannot be taken out, and an access never merges into itself.
 4. **Call once**: `kind`, `access_id`, and `from_access_id` (merge), `plan_id` (take-out) or `new_name` (rename, the name the merchant gave). On a connection to the whole organization, `project` too.
 5. **Show what came back**, from the result: the change in its words, `preview` (who gains or loses which slug, counts of subscribers and buyers), and `review_url`. Say nothing changed yet. A result unlike the request is `prepared_access_change_mismatch`: no link, tell the merchant to dismiss it.
 6. **Later, `list_access_changes`**: `PENDING` still waits; `STALE` no longer applies (the accesses moved since), with its `reason` in words and `stale_code`, and waits for the merchant to dismiss it; gone from the list means applied or dismissed, which `list_accesses` tells apart. Never prepare the same change again while one waits.
@@ -102,7 +102,7 @@ The agent prepares a change, the merchant applies it. `prepare_access_change` ta
 | `merged_elsewhere` | The access, or the one to merge in, was merged since | `list_accesses` for where it went; prepare again against the kept access, on a yes |
 | `plan_gone` | The plan to take out is no longer in the access | Nothing to take out: `list_accesses` shows where it is |
 | `slug_given` | The access wears the plan's slug: the plan stays | Cannot apply. To part them, merge the other way or leave it |
-| `buyers_hold_slug` | Buyers hold the access and the plan's slug is an alias there | Cannot apply while they hold it: say so, prepare nothing |
+| `buyers_hold_slug` | Only on a change gone stale before Mesub let a plan leave while buyers hold the access | It would apply now: prepare it again, on the merchant's yes, and they dismiss the stale one |
 | `slug_taken` | The slug the plan would take back answers for another access, or names another plan or access | Cannot apply as is: show `reason`, the merchant decides in the dashboard |
 | `other` or null | Another rule, or a change gone stale before codes | Relay `reason` as it is |
 
