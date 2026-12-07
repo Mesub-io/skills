@@ -28,7 +28,7 @@ What the server does with things sold once, and with accesses. The tools describ
 
 What no tool chooses: where an offer pays, its slug, a mint off the list. No tool activates, edits, archives or deletes an offer, puts a stopped or archived one on sale again, or makes a checkout link: the dashboard does, by the Owner or an Admin, and the merchant's own server with its API key (`mesub-sell-access`). A prepared offer nobody activated is deleted there (it frees its place); an active or sold one is only archived, its buyers keeping their access, and can be put on sale again with the same payout. While nobody paid an offer and no payment of it is on its way, the merchant may move it to another access (the dashboard, or `PATCH /v1/offers/{id}` with `access`); once sold it keeps its access (`offer_access_fixed`), and merging the accesses is the way.
 
-A prepared offer holds one of the tier's offer places until it is activated or archived, like a prepared plan holds a plan place. In a later conversation, a prepared offer carries `prepared_by` and its `review_url` in `list_offers`: give that link back, never prepare it again.
+A prepared offer holds one of the tier's offer places, and keeps it once activated, until it is deleted or archived, like a prepared plan holds a plan place. In a later conversation, a prepared offer carries `prepared_by` and its `review_url` in `list_offers`: give that link back, never prepare it again.
 
 ## Selling a new plan once too
 
@@ -59,7 +59,7 @@ Before preparing, say what a sale does beside the plan:
 | Dev | 3 | 150 |
 | Business | no limit | no limit |
 
-On Free, say it plainly: only one fits, and 30 paid purchases in all, not a month; past them a checkout link is refused (`purchase_cap_reached`). Dev holds three offers and 150 purchases. Moving up is the merchant's, in the dashboard. `offer_cap_reached`: nothing was prepared; relay it, the merchant archives an offer or moves up.
+On Free, say it plainly: only one fits, and 30 paid purchases in all, not a month; past them a checkout link is refused (`purchase_cap_reached`). Dev holds three offers and 150 purchases. Moving up is the merchant's, in the dashboard. `offer_cap_reached`: nothing was prepared; relay it, the merchant archives an offer, deletes a prepared one, or moves up.
 
 ## Sales
 

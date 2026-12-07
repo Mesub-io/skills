@@ -126,6 +126,30 @@ What the fake then answers for that plan, on `/v1/access`, `retrieve` and `list`
 
 `reset()` forgets an end set by `grantLastPeriod` or `endPlan`, and keeps one given in `plans`. The fake has no clock of its own: it compares the end with the real time, so a test of "the end passes" either sets a past date or moves the test framework's timers.
 
+## Offers and purchases
+
+From `@mesub/node` 0.1.8 the fake sells offers too, as `mesub-sell-access` describes them:
+
+```ts
+const offer = fake.addOffer({ access: 'pro', access_kind: 'pass', access_days: 30 });
+const { purchase } = await mesub.offers.checkout(offer.id, { external_id: 'user_42' });
+
+fake.pay(purchase.id); // as Mesub does once the transaction is final
+await mesub.hasAccess({ external_id: 'user_42' }, 'pro'); // true, source 'purchase'
+const { body, headers } = await fake.webhook('purchase.paid', { purchase: { id: purchase.id } });
+```
+
+| Call or option | What it does |
+|---|---|
+| `addOffer(fields?)` | Seeds an active offer: a lifetime of 200 USDC granting `pro` unless `fields` say otherwise; a pass lasts 30 days unless `access_days` says otherwise. Ignores `offerCap` |
+| `pay(id, { wallet?, tx_id?, paid_at? }?)` | Marks an open purchase paid: access with `source: 'purchase'`, for life or until `access_until`, a pass stacking after one still running. Raises `purchase.paid`. Throws for a purchase it does not hold or one not open. Ignores `purchaseCap` |
+| `fake.purchases` | Every purchase a checkout opened, oldest first: copies |
+| `offerCap` | `offers.create`, `plans.createOffers` and `offers.activate` past it answer 403 `offer_cap_reached`. No cap when left out |
+| `purchaseCap` | A checkout once that many are paid answers 409 `purchase_cap_reached`. No cap when left out |
+| `checkoutUrl(purchase)` | The `url` a checkout answers, such as a page of the test's own that calls `pay`. Defaults to a made-up one |
+
+The fake pays nothing on chain and has no checkout page: a test plays the payment with `pay`. It merges no accesses, so `aliases` is always empty.
+
 ## Failures
 
 ```ts
