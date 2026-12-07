@@ -10,6 +10,7 @@ What a customer gets under one slug, and the plans and offers that grant it. `GE
 |---|---|
 | `slug` | How code names it: what `hasAccess` and the guards take. It shares one namespace with plans: it may wear the slug of a plan it holds, never another plan's |
 | `name` | Its name |
+| `aliases` | The slugs of the accesses merged into it: each still answers for this one |
 | `plans` | Its plans on chain: `slug` and `status` (`active` or `sunset`) |
 | `offers` | Its offers, every status: `id`, `name`, `status` |
 
@@ -33,7 +34,9 @@ Every plan with a slug has its own access from its creation, named after it and 
 | `payout_address` | no | Where the payments go. Left out: the organization's team wallet. Another address only if that wallet approved it as a payee of a live plan of the project |
 | `stops_with_plans` | no | Stop selling when the last live plan of its access stops. `true` when left out |
 
-The answer is the offer, `active`: keep its `id`, the checkout route needs it.
+The answer is the offer, `active`: keep its `id`, the checkout route needs it. It also carries `available` (a buyer can pay it now: `active`, and the project under its tier's paid purchases) and `logo_url` (its own logo, set in the dashboard, else null; the checkout page shows it before the project's).
+
+**The payout wallet must hold an account for the token.** An offer goes on sale, by creation, a change of token or `activate`, only when its payout wallet has an account for the offer's token (SOL needs none): else `receiver_account_missing`, and `receiver_account_frozen` or `receiver_account_confidential_only` for one no payment can reach. The user opens the account from the offer in the dashboard; their wallet pays its rent once. If the account goes missing or frozen while the offer sells, buyers are refused at checkout, the dashboard flags the offer, and the Owner and Admins get one email each time it happens. Nothing to change in the code.
 
 `"access":"pro"` answers `access_not_found` only when no access of the project wears `pro` or keeps it as an alias. To sell a plan once, `"access":"<plan slug>"` works, or its variants (below) for the usual ladder.
 
@@ -68,14 +71,17 @@ Passes come prefilled with the plan's price times the periods they hold; `taken`
 | `stopped` | no | The plans of its access stopped and it stopped with them (`stops_with_plans`) |
 | `archived` | no | Taken down. It frees its place under the tier's cap |
 
+`active` is not `available`: an active offer of a project past its tier's paid purchases cannot be paid. Show a buy button on `available`. Taking a plan out of an access never stops its offers.
+
 An offer an agent prepared through the Mesub MCP server (`prepare_offer`) is not in `/v1` at all until the Owner or an Admin activates it in the dashboard; while it waits it holds one of the tier's offer places.
 
 Paid purchases keep their access whatever the offer becomes.
 
 ## Edit and archive
 
-- `PATCH /v1/offers/{id}` changes the name, the description, the price, the token (with an amount in the same call), the access kind and days, `stops_with_plans`, and `access`, the access it grants (a slug or an alias), only while nobody paid the offer and no payment of it is on its way: then `offer_access_fixed`, since its buyers hold that slug, and only merging the accesses in the dashboard moves it. The access it leaves is removed when nothing else holds it. Never where it pays. An open purchase follows a new price, token or payout address: it is closed and reopened at the new terms, unless a payment of it is on its way. Once any purchase exists, the access kind and days stay (`offer_terms_fixed`): archive it and create another.
+- `PATCH /v1/offers/{id}` changes the name, the description, the price, the token (with an amount in the same call), the access kind and days, `stops_with_plans`, and `access`, the access it grants (a slug or an alias), only while nobody paid the offer and no payment of it is on its way: then `offer_access_fixed`, since its buyers hold that slug, and only merging the accesses in the dashboard moves it. The access it leaves is removed when nothing else holds it. Never where it pays. An open purchase follows a new price or token: it is closed and reopened at the new terms, unless a payment of it is on its way. Once any purchase exists, the access kind and days stay (`offer_terms_fixed`): archive it and create another.
 - `POST /v1/offers/{id}/archive` takes it down. Asked again, the same answer. No route deletes an offer: one an agent prepared and nobody activated is deleted in the dashboard, any other is archived.
+- `POST /v1/offers/{id}/activate` (`mesub.offers.activate(id)` from `@mesub/node` 0.1.8) puts a stopped or archived offer on sale again. Every check of a new offer runs again: the tier's cap, the token, the payout's token account. Its payout address never changes: no longer the team wallet nor a payee it approves on a live plan, it is refused `receiver_approval_required`; create a new offer to pay another address. One that stops with its plans, in an access with no live plan: `offer_plans_stopped`; turn `stops_with_plans` off with `PATCH` first, or add a live plan (turning it off alone puts nothing on sale). Asked of an active offer, the same answer. Purchases stay as they were.
 - `GET /v1/offers` lists them, newest first, `?access=<slug>` for one access. `GET /v1/offers/{id}` reads one.
 
 ## The tier's caps
@@ -103,8 +109,11 @@ A plan's variants count as offers, so on Free a plan can be sold once in a singl
 | `variant_taken` | 409 | Its access already sells that rung: edit or archive that offer |
 | `offer_archived` | 409 | An archived offer changes no more |
 | `offer_terms_fixed` | 409 | A purchase exists: archive and create another |
+| `offer_plans_stopped` | 409 | `activate` on an offer that stops with its plans, and its access has no live plan: turn `stops_with_plans` off, or add a plan |
+| `receiver_account_missing` | 409 | The payout wallet has no account for the token: the user opens it from the offer in the dashboard |
+| `receiver_account_frozen`, `receiver_account_confidential_only` | 409 | The payout's account for the token can take no payment: another token, or the user sorts the account out |
 | `offer_access_fixed` | 409 | Someone paid the offer, or a payment is on its way: its access stays. Merge the accesses in the dashboard instead |
 | `plan_not_joinable` | 409 | The plan failed or is closed: it grants nothing, so it gets no variant |
 | `plan_without_slug` | 409 | A plan with no slug and in no access: it cannot be sold once until the user puts it in an access in the dashboard |
-| `receiver_approval_required` | 409 | The payout address is not the team wallet nor a payee it approved: the user approves it in the dashboard |
+| `receiver_approval_required` | 409 | The payout address is not the team wallet nor a payee it approved, on creation or `activate`: the user approves it in the dashboard, or creates a new offer |
 | `wallet_required`, `team_wallet_required` | 409 | The organization's Owner connects or sets its wallet in the dashboard |

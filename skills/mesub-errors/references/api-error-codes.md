@@ -38,6 +38,7 @@ New codes are added. None is renamed, save two before the first integrator: `pla
 | `plan_replaced` | 409 | no | Another plan now stands at its address, not the one a subscription was signed for (was `plan_rebuilt`) | The user checks the plan in the dashboard |
 | `plan_mismatch` | 409 | no | The plan on chain is not the one Mesub recorded | The user checks the plan in the dashboard |
 | `receiver_account_missing` | 409 | no | Nobody the plan pays has an account for its token | The user opens a token account for the receiving wallet |
+| `lifetime_access_held` | 409 | no | `create`, `transaction` or `submit` for a customer, by `external_id`, who bought lifetime access to what the plan grants: they would pay for what they own | Not a failure: show that they own it, not the plan |
 | `receiver_account_frozen` | 409 | no | The account the plan pays for its token is frozen, so the first charge would fail | The user, with whoever froze it. Nothing the customer can do |
 | `mint_not_on_chain` | 400 | no | The plan's token does not exist on chain | The user fixes the plan's token |
 
@@ -199,5 +200,9 @@ A few of the codes selling once adds; the whole list is with the `mesub-sell-acc
 | `purchase_cap_reached` | 409 | no | The project took the paid purchases its tier allows (Free 30, Dev 150, in total) | Not the buyer's: the merchant moves the project up |
 | `offer_stopped`, `offer_archived` | 409 | no | The offer sells nothing more | Take the buy button down |
 | `offer_access_fixed` | 409 | no | `access` on `PATCH /v1/offers/{id}`, and someone paid the offer or a payment of it is on its way | Its access stays: the user merges the accesses in the dashboard instead |
+| `offer_cap_reached` | 403 | no | The project holds all the active offers its tier carries (Free 1, Dev 3), on a new offer or `activate` | The user archives one or moves the project up |
+| `offer_plans_stopped` | 409 | no | `POST /v1/offers/{id}/activate` on an offer that stops with its plans, and its access has no live plan | Turn `stops_with_plans` off with `PATCH`, or the user adds a live plan |
+| `receiver_approval_required` | 409 | no | An offer's payout address is not the team wallet nor a payee it approves on a live plan, on creation or `activate`. The payout never changes | The user approves it in the dashboard, or creates a new offer |
+| `receiver_account_missing`, `receiver_account_frozen`, `receiver_account_confidential_only` | 409 | no | On a new offer, a change of token or `activate`: the payout wallet's account for the token is missing, frozen or confidential only, so the offer could take no payment | The user opens the account from the offer in the dashboard, or picks another token. Nothing in the app to change |
 
 A code that is not in this file: fall back on its status and on `retryable`, and read the errors page named in `docs.md`.

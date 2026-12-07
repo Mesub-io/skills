@@ -27,7 +27,7 @@ This skill writes a webhook handler that cannot be forged, acts once per event, 
 
 ### What to hold first
 
-1. **Only two events say whether a customer has access**: `subscription.access_granted` and `subscription.access_revoked`, applied by `sequence`; on `access_revoked`, `detail.still_has_access` true means a purchase keeps the access. An app that does not apply them asks `hasAccess` instead. The others are for side effects: a mail, a row for support.
+1. **Only two events say whether a customer has access**: `subscription.access_granted` and `subscription.access_revoked`, applied by `sequence`; on `access_revoked`, `detail.still_has_access` true means a purchase keeps the access. An app that does not apply them asks `hasAccess` instead. The others are side effects, `purchase.paid` (a sale; `data` the purchase) too.
 2. **The route is public**, so the signature is the only thing that tells Mesub from anyone else.
 3. **The signing secret is per endpoint**, starts with `whsec_` and is not the API key.
 
@@ -54,7 +54,7 @@ This skill writes a webhook handler that cannot be forged, acts once per event, 
 - **Keep a `default` branch that acknowledges.** Mesub may add a type, and a 500 on an unknown type ends with a disabled endpoint.
 - **Ignore test deliveries** (`"test": true`, subscription `sub_test`) before any side effect.
 - **Keep the route out of login, CSRF and redirects.**
-- **A value the project lacks** (the flag or table the user names, a support channel): build against a named placeholder marked `ADAPT`, and say so. Never stop to ask, never invent one silently.
+- **A value the project lacks** (a flag or table the user names, a support channel): a named placeholder marked `ADAPT`, and say so. Never stop to ask, never invent one silently.
 - **`subscription.renewal_upcoming` is a reading, not a promise**, never sent for a plan's last period: `references/events.md` before its branch.
 
 ### The checks

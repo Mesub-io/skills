@@ -178,6 +178,7 @@ Thrown as a `MesubError`. `apiCode` is Mesub's own code, `code` the SDK's broade
 | `create` | `seat_cap_reached` | The project has no subscriber left on its tier (30 on Free): the merchant's to change, nothing for the customer |
 | `create` | `plan_not_found` | Fix the slug |
 | `create`, `transaction`, `submit` | `plan_ended` | The plan is past its end date: stop offering it |
+| `create`, `transaction`, `submit` | `lifetime_access_held` (409) | The customer, by `external_id`, bought lifetime access to what the plan grants: nothing to subscribe to. Show that they own it, never the plan |
 | `transaction` | `not_awaiting_signature` | It is no longer `pending`. Read it back: `active` landed, `expired` needs a new `create` |
 | `submit` | `terms_expired` | Create again and have the fresh terms signed |
 | `submit` | `terms_changed` | The plan changed since, or its end has come too close for the second charge the terms name. Create again: the new terms say it is a single charge |
