@@ -87,6 +87,10 @@ No tool does any of these, and Mesub gives an agent no other way to them. Asking
 | Delete a project or a plan | The dashboard |
 | Close a plan, or change the end of a plan already signed | The dashboard |
 | Change which wallet a signed plan pays | The dashboard, by the Owner or an Admin, and only among the wallets locked at signature when there is a list |
+| Activate an offer; edit, move, archive or delete one, or put a stopped or archived one on sale again; choose where it pays | The dashboard, by the Owner or an Admin, or the merchant's own server with its API key (`mesub-sell-access`). `prepare_offer` only fills one in, `PREPARED` |
+| Make a checkout link for a customer | The merchant's own server, with its API key, for the signed-in customer (`mesub-sell-access`) |
+| Apply or dismiss an access change, or create an access | The dashboard, Accesses, by the Owner or an Admin. `prepare_access_change` only prepares a merge, a take-out or a rename, `PENDING` |
+| Set, choose or change a slug | Nowhere: Mesub derives a slug from a name. Renaming an access never changes it; only a plan waiting in To sign, renamed before signing, takes a new one while no customer holds it. A new access's slug derives from the name given it (`offers-and-accesses.md`) |
 | Resend an old webhook delivery | The dashboard, on the endpoint's deliveries |
 | Change where the mails to subscribers send them (`manage_url`) | The dashboard. `get_project` shows it, read only |
 | See a customer's email | Nowhere through the server: no result carries one. `check_access` takes an email as input only |
@@ -95,7 +99,7 @@ No tool does any of these, and Mesub gives an agent no other way to them. Asking
 
 When asked for one of them: say it cannot be done through the server, say where it is done, and stop. Do not look for a tool that comes close. `update_project` renames the project in the dashboard and does nothing else (published plans keep the old name on chain until the merchant signs an update); `update_retry_policy` changes retries and nothing else of a plan; `delete_webhook` is not a way to "reset" anything.
 
-Also outside it: publishing a plan (the organization wallet signs what `prepare_plan` filled in), charging a subscriber who is not late, charging another amount than the plan's.
+Also outside it: putting an offer on sale (the Owner or an Admin activates what `prepare_offer` filled in), publishing a plan (the organization wallet signs what `prepare_plan` filled in), charging a subscriber who is not late, charging another amount than the plan's.
 
 ## What belongs to the code skills
 
@@ -105,6 +109,7 @@ The server acts on the project. It writes no code. These are the other skills' w
 |---|---|
 | The route that receives webhooks: the check on the raw body, deduplication, retries | `mesub-webhooks` |
 | Gating a route or a page on a plan, the 402 and the 503 | `mesub-gate-access` |
+| Offers and checkout links in the app's code, a buy button | `mesub-sell-access` |
 | The subscribe and manage windows, and the server routes they call | `mesub-subscribe-and-manage` |
 | First setup of a project that has no Mesub code | `mesub-quickstart` |
 | Tests of the integration without the chain | `mesub-testing` |

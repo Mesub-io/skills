@@ -10,11 +10,14 @@
 
 `customer` is `{ external_id }`, `{ wallet }` or `{ email }`, exactly one, or a wallet as a string. A customer with nothing on the plan is not an error: `access` is `false` and `status` is `none`.
 
+`plan` is a slug: a plan's, or an access's. An access groups plans and one-time offers under one slug, and the answer covers both: see "When access comes from a purchase" below.
+
 ## The fields
 
 | Field | What it says |
 |---|---|
 | `access` | Whether to let them in. The only field a gate reads. False from the plan's end date on |
+| `source` | What grants it: `subscription` or `purchase`, `null` without access. Mesub may add one: keep a default branch |
 | `status` | Where the subscription stands: see below |
 | `subscription_id` | The subscription this answer is about: the one whose `status`, `access` and dates these are. Hand it to cancel, resume, close or retry without listing the customer's subscriptions first. `null` with `status` `none` |
 | `payment_status` | `paid`, `late` or `none` |
@@ -24,7 +27,7 @@
 | `closable`, `closable_from` | Whether the customer can close it on chain now and get the subscription account's deposit back, and from when if not. Never derive Close from `status` |
 | `blocked_since`, `blocked_reason` | Since when its charges are blocked for a cause that is not the customer's, and whose cause. Both `null` otherwise: see below |
 | `paused` | `true` on a seat parked over the project's limit: nothing is charged, access runs to the end of the paid period |
-| `access_until` | When access ends unless a charge renews it, never later than the plan's end date. `null` while `access` is `false` |
+| `access_until` | When access ends unless a charge renews it, never later than the plan's end date. `null` while `access` is `false`, and for lifetime access |
 | `next_charge_at` | The next charge. `null` when a retry is pending instead, after a cancellation, and when the plan ends before it |
 | `next_retry_at` | The next retry of a missed charge. `null` when the plan ends before it |
 | `retry_deadline` | On the Free tier only: until when a missed charge can be retried by hand. The plan's end when that comes first |
@@ -121,3 +124,24 @@ const { subscriber, access, actions } = explain(answer, { names: { plan: 'Pro' }
 ```
 
 `subscriber` is the sentence for the customer, `access` the line "Access until ..." or "No access", `actions` what can be done now. Read its options in the installed package before using more.
+
+## When access comes from a purchase
+
+An access's slug answers yes for an active subscription to one of its plans or a paid one-time purchase of one of its offers. One call, never one per source.
+
+- **`source`** says which: `subscription` or `purchase`. With both, access runs to the later of the two dates, and lifetime wins.
+- **`access_until` is `null` with `access: true`** for lifetime access: it never ends. On a pass, it is the end of the customer's passes of that access stacked (an alias's included): one bought while another runs starts at its end.
+- **A purchase grants the customer named in it** (`external_id`, else `email` for a link made by email alone), never the wallet that paid. Ask by the same name the checkout link was made with: a purchase carrying an `external_id` never answers for `{ email }`.
+- **The subscription fields say nothing about a purchase.** Read `source` before `status`, `next_charge_at` and the like: a buyer with no subscription has none to show.
+- **`explain` was written for subscriptions.** Before handing it an answer granted by a purchase, check what the installed version words for it.
+- **A gate needs no code for any of this**: it reads `access`. The outage fallback keeps granting a lifetime answer it saw.
+- **A lifetime holder is not offered the plans nor the passes of that access**: Mesub refuses them a subscription, a second payment, a pass and another lifetime (`lifetime_already_held`).
+- **A gate fed by webhooks** keeps a buyer in on `subscription.access_revoked` when `detail.still_has_access` is true (`detail.source` `purchase`): the subscription no longer grants the access, a purchase does. A pass ends with no event: `hasAccess` knows.
+
+`@mesub/node` 0.1.8 types `source` (`AccessSource`); keep a default branch for a newer one. On 0.1.7 it is untyped: read it as an optional string.
+
+```ts
+const answer = await mesub.access({ external_id: user.id }, 'pro');
+const source = answer.source; // typed from @mesub/node 0.1.8
+const forLife = answer.access && source === 'purchase' && answer.access_until === null;
+```

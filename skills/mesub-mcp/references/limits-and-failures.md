@@ -45,6 +45,17 @@ A failed call is a tool error whose text is `Mesub error <code>: <message>`, fol
 | `wallet_required`, from `prepare_plan` | A personal organization whose Owner connected no wallet | Nothing was prepared. In the merchant's own organization, give them the address the advice names to connect one. In someone else's, the message names its Owner, who connects one. Call once again only when they say it is done |
 | `mint_not_allowed`, from `prepare_plan` | The server prepares plans only in the tokens Mesub vouches for on this network, and the message names them | Say which ones it takes. A plan in another token is created by the merchant in the dashboard |
 | `plan_name_taken`, from `prepare_plan` | Another plan of the project has that name, however it is spelled | Ask the merchant for another name: `list_plans` shows the ones in use |
+| `offer_cap_reached`, from `prepare_offer` | The project holds all the offers its tier carries, prepared ones included (Free 1, Dev 3) | Nothing was prepared. Relay the message: the merchant archives an offer, deletes a prepared one, or moves the project up, in the dashboard |
+| `offer_name_taken`, from `prepare_offer` | Another offer of the project that is not archived has that name | Ask the merchant for another name: `list_offers` shows the ones in use |
+| `access_not_found`, from `prepare_offer` | No access of the project under that slug or alias | Take it from `list_accesses`, or leave `access` out for a new one. Never try made-up slugs |
+| `token_not_offered`, from `prepare_offer` | This Mesub does not have that token | Ask the merchant for another one of the list |
+| `team_wallet_required`, `wallet_required`, from `prepare_offer` | As for `prepare_plan`: no organization wallet to pay | As for `prepare_plan` above |
+| `access_not_found`, from `prepare_access_change` | No access of the project under that id, or one merged already | Take the ids from `list_accesses` again. Never try made-up ids |
+| `plan_not_found`, from `prepare_access_change` | The access holds no plan under that id | Take it from that access's `plans` in `list_accesses` |
+| `plan_bound_to_access`, from `prepare_access_change` | The plan cannot leave: the access wears its slug, or its slug answers for another access | Nothing was prepared. Say why; a merge or a rename may serve instead |
+| `access_merge_self`, from `prepare_access_change` | `from_access_id` is `access_id` | Ask which two accesses to merge |
+| `prepared_offer_mismatch`, from `prepare_offer` | Mesub prepared an offer whose price, token, kind or state differs from the request. No link is given | **Stop.** Tell the merchant not to activate it and to delete it in the dashboard, under Offers. Do not prepare it again before they have |
+| An unreadable answer from `prepare_offer` | The offer may exist | Read `list_offers` before preparing anything again |
 | `prepared_plan_mismatch`, from `prepare_plan` | Mesub prepared a plan that differs from the one asked for (the message names what differs). The result carries neither the plan nor its links | **Stop.** Tell the merchant not to sign it and to delete it in the dashboard, under Plans. Do not prepare it again before they say it is deleted |
 
 Codes are added over time. For one this table does not hold, follow the advice sentence, and treat a change as not safe to repeat.

@@ -80,6 +80,8 @@ async function applyAccess(event: WebhookEvent, access: AccessStore): Promise<vo
         return;
     }
     // detailOf(event) also holds blocked_reason and access_until on newer events: optional, null or absent.
+    // On access_revoked, detail.still_has_access true means a purchase of the same access still grants it:
+    // ADAPT: keep the user in (their gate asks hasAccess, which ends a pass on its own), never cut them here.
     const changedAt = detailOf(event).changed_at;
     await access.apply(
         event.data,
@@ -172,6 +174,8 @@ function workFor(event: WebhookEvent): Work[] {
             return [];
         default:
             // A type this code does not know: acknowledge it, never throw on it.
+            // 'purchase.paid', a one-time sale, is typed from @mesub/node 0.1.8: there, add its case,
+            // where event.data is the purchase (slug, external_id, access_until), never a subscription.
             return [];
     }
 }

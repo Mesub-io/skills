@@ -7,6 +7,8 @@ This skill holds the judgement an agent needs to use the server. The docs hold t
 | [MCP server](https://docs.mesub.io/docs/mcp) | What the server is, how a merchant connects an organization or one project, the tools, which project a tool works on, what each role's agent can do, the refusal codes, what it can never do, its limits, cutting a connection, the risks |
 | [Webhooks](https://docs.mesub.io/docs/webhooks) | Endpoints, events and the signing secret, as the dashboard shows them |
 | [The lifecycle](https://docs.mesub.io/docs/lifecycle) | What each subscription status means, late payments and retries on each tier |
+| [Offers](https://docs.mesub.io/docs/offers) | Lifetime access and passes, their statuses and the tier's caps |
+| [Plans and offers in one access](https://docs.mesub.io/docs/accesses) | Accesses, grouping plans and offers under one slug, aliases |
 | [Check access](https://docs.mesub.io/docs/access) | What an access answer says, and how the app's own server reads it |
 
 - **The server's address is `https://mcp.mesub.io/mcp`**, as the MCP page gives it. Never write another one.

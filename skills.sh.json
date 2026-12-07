@@ -11,10 +11,11 @@
     },
     {
       "title": "Build the integration",
-      "description": "Gate access, take subscriptions and receive events.",
+      "description": "Gate access, take subscriptions, sell access once and receive events.",
       "skills": [
         "mesub-gate-access",
         "mesub-subscribe-and-manage",
+        "mesub-sell-access",
         "mesub-webhooks"
       ]
     },
