@@ -67,7 +67,7 @@ One, signed and retried like every Mesub webhook. An endpoint receives only the 
 
 `detail` is empty, and a purchase event carries no `sequence`: a purchase tells one event. No event is sent for an abandoned purchase.
 
-**`@mesub/node` 0.1.7 cannot read purchase events.** `mesub.webhooks.verify` checks the signature, then reads `data` as a subscription, and throws `unexpected` on a purchase. Until a release whose README or changelog names `purchase.paid`, verify purchase deliveries by hand, as the webhooks reference describes (`references/docs.md`): an HMAC-SHA256 of `webhook-id.webhook-timestamp.body`, keyed with the bytes of the secret after `whsec_` decoded from base64, compared in constant time with each `v1,` signature of `webhook-signature`, and a timestamp within 5 minutes. Then parse the raw body yourself. Upgrade once such a release ships. Never answer 500 on an event the handler cannot parse: Mesub retries for three days, then disables the endpoint, and its subscription events stop with it. Log it and answer 2xx.
+**`@mesub/node` 0.1.8 reads purchase events.** `mesub.webhooks.verify` checks the signature and hands back `purchase.paid` typed (`PurchasePaidEvent`, `data` a `Purchase`): narrow on `event.type` before reading `data`. 0.1.7 reads `data` as a subscription and throws `unexpected` on a purchase: upgrade, or verify those deliveries by hand as the webhooks reference describes (`references/docs.md`). Never answer 500 on an event the handler cannot parse: Mesub retries for three days, then disables the endpoint, and its subscription events stop with it. Log it and answer 2xx.
 
 ```ts
 // Inside the app's verified webhook handler, after the signature check.

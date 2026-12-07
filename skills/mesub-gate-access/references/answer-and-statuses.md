@@ -138,10 +138,10 @@ An access's slug answers yes for an active subscription to one of its plans or a
 - **A lifetime holder is not offered the plans nor the passes of that access**: Mesub refuses them a subscription, a second payment, a pass and another lifetime (`lifetime_already_held`).
 - **A gate fed by webhooks** keeps a buyer in on `subscription.access_revoked` when `detail.still_has_access` is true (`detail.source` `purchase`): the subscription no longer grants the access, a purchase does. A pass ends with no event: `hasAccess` knows.
 
-`@mesub/node` 0.1.7 hands `source` back as served but does not type it: read it as an optional string.
+`@mesub/node` 0.1.8 types `source` (`AccessSource`); keep a default branch for a newer one. On 0.1.7 it is untyped: read it as an optional string.
 
 ```ts
 const answer = await mesub.access({ external_id: user.id }, 'pro');
-const source = (answer as { source?: string | null }).source; // untyped in @mesub/node 0.1.7
+const source = answer.source; // typed from @mesub/node 0.1.8
 const forLife = answer.access && source === 'purchase' && answer.access_until === null;
 ```

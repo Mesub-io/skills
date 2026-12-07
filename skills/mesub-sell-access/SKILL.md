@@ -53,7 +53,7 @@ From a server route of the signed-in user: `POST /v1/offers/{id}/checkouts` with
 - **The API key stays on the server.** Make the link in a server route; a buy button calls it.
 - **Gate with the access slug, on the server**, as for a plan: a guard or `await mesub.hasAccess(customer, 'pro')`. Never one call per source.
 - **Never store "has bought" as the gate.** Mesub knows which passes ran out: ask it. Driving access from webhooks: `subscription.access_revoked` with `detail.still_has_access` true keeps a buyer in.
-- **`purchase.paid` is for side effects**: provisioning, an email. Sent once per purchase; deduplicate on the event id. `@mesub/node` 0.1.7 `webhooks.verify` throws on purchase events: see `references/checkout.md` before handling them.
+- **`purchase.paid` is for side effects**: provisioning, an email. Sent once per purchase; deduplicate on the event id. `@mesub/node` 0.1.8 `webhooks.verify` types it (`PurchasePaidEvent`); 0.1.7 throws: `references/checkout.md`.
 - **Never twice.** A customer who paid an offer cannot pay it again: the checkout tells them they have it. A pass is the exception: bought again, its days stack, and `access_until` is that end. Lifetime access bars its plans, passes and other lifetimes (`lifetime_already_held`). So show "you own it", not a buy button, when `source` is `purchase` and `access_until` is null.
 - **Lifetime beside a running subscription**: Mesub cancels nothing; the success page offers to cancel.
 - **The link never expires.** Make one per click: Mesub hands back the customer's open purchase.
@@ -63,7 +63,7 @@ From a server route of the signed-in user: `POST /v1/offers/{id}/checkouts` with
 
 ### Show where a customer stands
 
-`mesub.access(customer, 'pro')` carries `source` (`subscription` or `purchase`, null without access) and `access_until` (null for life). `@mesub/node` 0.1.7 hands `source` back as served without typing it: read it as a string with a default branch. More: `references/access.md`.
+`mesub.access(customer, 'pro')` carries `source` (`subscription` or `purchase`, null without access) and `access_until` (null for life). `@mesub/node` 0.1.8 types it (`AccessSource`); keep a default branch. More: `references/access.md`.
 
 ### The check
 
