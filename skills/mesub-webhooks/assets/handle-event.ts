@@ -174,7 +174,7 @@ function workFor(event: WebhookEvent): Work[] {
             return [];
         default:
             // A type this code does not know: acknowledge it, never throw on it.
-            // 'purchase.paid', a one-time sale, is typed from @mesub/node 0.1.8: there, add its case,
+            // 'purchase.paid', a one-time sale, is typed from @mesub/node 0.2.0: there, add its case,
             // where event.data is the purchase (slug, external_id, access_until), never a subscription.
             return [];
     }

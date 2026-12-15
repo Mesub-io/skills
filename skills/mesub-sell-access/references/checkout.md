@@ -11,7 +11,7 @@
 | `success_url` | no | Where the buyer lands once paid |
 | `cancel_url` | no | Where the buyer goes when they leave the page |
 
-The answer is the purchase, `open`, with `url`, its checkout page: redirect the buyer there. `@mesub/node` 0.1.8 calls it `mesub.offers.checkout(offerId, { external_id, email, success_url, cancel_url })`, answering `{ url, purchase }`; its `mesubRoutes` also serves `POST /offers/:id/checkout` for `BuyButton` and `useBuy` of `@mesub/react` 0.1.6, which word the price and say "Not available" when the offer cannot be bought. Check the installed package or the API reference before writing the call.
+The answer is the purchase, `open`, with `url`, its checkout page: redirect the buyer there. `@mesub/node` 0.2.0 calls it `mesub.offers.checkout(offerId, { external_id, email, success_url, cancel_url })`, answering `{ url, purchase }`; its `mesubRoutes` also serves `POST /offers/:id/checkout` for `BuyButton` and `useBuy` of `@mesub/react` 0.1.6, which word the price and say "Not available" when the offer cannot be bought. Check the installed package or the API reference before writing the call.
 
 - **Name the customer.** Neither `external_id` nor `email` is refused, `400 customer_required`. Prefer `external_id`, from the session. A customer known by email only (no account of the app's) is named by `email` alone: their access, their lifetime paid once and their passes then go by that email, among the purchases carrying no `external_id`. A purchase made with an `external_id` is never an email-only customer's, whatever email it carries: ask `hasAccess` with the same name the link was made with.
 - **The mails.** Once paid, Mesub mails the buyer a receipt when the purchase carries an `email`, and the project's Owner and Admins a new sale. Neither can be turned off. A thank-you mail of the app's own on `purchase.paid` makes two for the buyer: leave `email` out to send only the app's.
@@ -68,7 +68,7 @@ One, signed and retried like every Mesub webhook. An endpoint receives only the 
 
 `detail` is empty, and a purchase event carries no `sequence`: a purchase tells one event. No event is sent for an abandoned purchase.
 
-**`@mesub/node` 0.1.8 reads purchase events.** `mesub.webhooks.verify` checks the signature and hands back `purchase.paid` typed (`PurchasePaidEvent`, `data` a `Purchase`): narrow on `event.type` before reading `data`. 0.1.7 reads `data` as a subscription and throws `unexpected` on a purchase: upgrade, or verify those deliveries by hand as the webhooks reference describes (`references/docs.md`). Never answer 500 on an event the handler cannot parse: Mesub retries for three days, then disables the endpoint, and its subscription events stop with it. Log it and answer 2xx.
+**`@mesub/node` 0.2.0 reads purchase events.** `mesub.webhooks.verify` checks the signature and hands back `purchase.paid` typed (`PurchasePaidEvent`, `data` a `Purchase`): narrow on `event.type` before reading `data`. 0.1.7 reads `data` as a subscription and throws `unexpected` on a purchase: upgrade, or verify those deliveries by hand as the webhooks reference describes (`references/docs.md`). Never answer 500 on an event the handler cannot parse: Mesub retries for three days, then disables the endpoint, and its subscription events stop with it. Log it and answer 2xx.
 
 ```ts
 // Inside the app's verified webhook handler, after the signature check.

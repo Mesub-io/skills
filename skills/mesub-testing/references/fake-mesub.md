@@ -128,7 +128,7 @@ What the fake then answers for that plan, on `/v1/access`, `retrieve` and `list`
 
 ## Offers and purchases
 
-From `@mesub/node` 0.1.8 the fake sells offers too, as `mesub-sell-access` describes them:
+From `@mesub/node` 0.2.0 the fake sells offers too, as `mesub-sell-access` describes them:
 
 ```ts
 const offer = fake.addOffer({ access: 'pro', access_kind: 'pass', access_days: 30 });
