@@ -77,7 +77,7 @@ On Free, say it plainly: only one fits, and 30 paid purchases in all, not a mont
 
 ## Grouping plans and offers in one access
 
-The agent prepares a change, the merchant applies it. `prepare_access_change` takes one of three kinds: `merge`, `take_out` (a plan leaves an access) or `rename`. It moves nothing: the change waits `PENDING` until the Owner or an Admin applies or dismisses it on the dashboard's **Accesses** page, from the result's `review_url`. No tool applies or dismisses one. Creating an access stays in the dashboard.
+The agent prepares a change, the merchant applies it. `prepare_access_change` takes one of three kinds: `merge`, `take_out` (a plan leaves an access) or `rename`. It moves nothing: the change waits `PENDING` until the Owner or an Admin applies or dismisses it on the dashboard's **Access** page, from the result's `review_url`. No tool applies or dismisses one. Creating an access stays in the dashboard.
 
 **When to suggest it.** Several plans or offers that should open the same thing: a monthly and a yearly plan of the same tier, a lifetime sold beside them. Grouped, the merchant's server checks one slug instead of one per plan. Read `list_accesses` first: it shows which plans and offers each access holds. An offer prepared with `access` the plan's slug is in the plan's access already: nothing to group, say so.
 
@@ -108,6 +108,6 @@ The agent prepares a change, the merchant applies it. `prepare_access_change` ta
 
 In every case the merchant dismisses the STALE change from its review page; a server without `stale_code` gives the `reason` only.
 
-**"I want the slug `premium`."** Say plainly that a slug cannot be chosen or changed, by the agent or the merchant. What the dashboard does: a new access the Owner or an Admin creates in Accesses (no tool creates one) gets a slug Mesub derives from its name, `premium` for "Premium" when no plan or access of the project uses it, else with a suffix (`premium-2`). Merging the current access into it (a merge the agent may prepare, the new access as `access_id`) keeps the new access's slug, and the current slug stays as an alias, so the old code keeps working. Say that `premium` is not guaranteed, and read `list_accesses` after for the slug it got.
+**"I want the slug `premium`."** Say plainly that a slug cannot be chosen or changed, by the agent or the merchant. What the dashboard does: a new access the Owner or an Admin creates on the Access page (no tool creates one) gets a slug Mesub derives from its name, `premium` for "Premium" when no plan or access of the project uses it, else with a suffix (`premium-2`). Merging the current access into it (a merge the agent may prepare, the new access as `access_id`) keeps the new access's slug, and the current slug stays as an alias, so the old code keeps working. Say that `premium` is not guaranteed, and read `list_accesses` after for the slug it got.
 
 Tell the merchant which slug their code should check afterwards, and that it is their code's change, not the server's.

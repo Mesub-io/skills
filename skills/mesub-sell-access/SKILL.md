@@ -41,7 +41,7 @@ This skill makes an agent sell access once: an offer for life or for some days, 
 
 ### Make the offer
 
-In the dashboard (Sales), or `POST /v1/offers` with `name`, `token` (`SOL`, `USDC`, `USDT`, `PYUSD`; `mint` for another), `amount` in the token's smallest unit as a string (`"200000000"` is 200 USDC), `access_kind`, `access_days` on a pass, and `access` (an access's slug or alias; a plan's own access wears its slug) or `new_access`. A plan's ladder: `GET /v1/plans/{slug}/offer-variants`, then `POST /v1/plans/{slug}/offers`. An offer an agent prepared (`prepare_offer`) is not in `/v1` until activated in the dashboard. Unsold, `PATCH` moves it to another access; sold, merge instead. A prepared offer is deleted in the dashboard, any other archived; `POST /v1/offers/{id}/activate` puts a stopped or archived one on sale again, same payout. More: `references/offers.md`.
+In the dashboard (One-time offers), or `POST /v1/offers` with `name`, `token` (`SOL`, `USDC`, `USDT`, `PYUSD`; `mint` for another), `amount` in the token's smallest unit as a string (`"200000000"` is 200 USDC), `access_kind`, `access_days` on a pass, and `access` (an access's slug or alias; a plan's own access wears its slug) or `new_access`. A plan's ladder: `GET /v1/plans/{slug}/offer-variants`, then `POST /v1/plans/{slug}/offers`. An offer an agent prepared (`prepare_offer`) is not in `/v1` until activated in the dashboard. Unsold, `PATCH` moves it to another access; sold, merge instead. A prepared offer is deleted in the dashboard, any other archived; `POST /v1/offers/{id}/activate` puts a stopped or archived one on sale again, same payout. More: `references/offers.md`.
 
 ### Send the buyer to pay
 
