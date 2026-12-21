@@ -54,7 +54,7 @@ A failed call is a tool error whose text is `Mesub error <code>: <message>`, fol
 | `plan_not_found`, from `prepare_access_change` | The access holds no plan under that id | Take it from that access's `plans` in `list_accesses` |
 | `plan_bound_to_access`, from `prepare_access_change` | The plan cannot leave: the access wears its slug, or its slug answers for another access | Nothing was prepared. Say why; a merge or a rename may serve instead |
 | `access_merge_self`, from `prepare_access_change` | `from_access_id` is `access_id` | Ask which two accesses to merge |
-| `prepared_offer_mismatch`, from `prepare_offer` | Mesub prepared an offer whose price, token, kind or state differs from the request. No link is given | **Stop.** Tell the merchant not to activate it and to delete it in the dashboard, under Offers. Do not prepare it again before they have |
+| `prepared_offer_mismatch`, from `prepare_offer` | Mesub prepared an offer whose price, token, kind or state differs from the request. No link is given | **Stop.** Tell the merchant not to activate it and to delete it in the dashboard, under One-time offers. Do not prepare it again before they have |
 | An unreadable answer from `prepare_offer` | The offer may exist | Read `list_offers` before preparing anything again |
 | `prepared_plan_mismatch`, from `prepare_plan` | Mesub prepared a plan that differs from the one asked for (the message names what differs). The result carries neither the plan nor its links | **Stop.** Tell the merchant not to sign it and to delete it in the dashboard, under Plans. Do not prepare it again before they say it is deleted |
 

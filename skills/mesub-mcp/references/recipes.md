@@ -198,7 +198,7 @@ Asked later for the link: `list_offers` carries `review_url` on a `PREPARED` off
 
 ## "Group these plans", "one slug for monthly and yearly"
 
-Read **`list_accesses`** first: an offer prepared with `access` the plan's slug is in the plan's access already, nothing to group. Otherwise explain, ask, and on a yes prepare it with **`prepare_access_change`** (a merge, a take-out or a rename, by ids). Nothing moves until the Owner or an Admin applies it in Accesses, from `review_url`; no tool applies it (`offers-and-accesses.md`):
+Read **`list_accesses`** first: an offer prepared with `access` the plan's slug is in the plan's access already, nothing to group. Otherwise explain, ask, and on a yes prepare it with **`prepare_access_change`** (a merge, a take-out or a rename, by ids). Nothing moves until the Owner or an Admin applies it on the Access page, from `review_url`; no tool applies it (`offers-and-accesses.md`):
 
 - Grouped, the merchant's server checks one slug for every plan and offer in it.
 - A merge keeps one access and merges the other into it: the kept one keeps its slug, the other's stays as an alias, so code that checks it keeps working. To keep the plan's slug, merge the offer's access into the plan's. A plan put in gives every subscriber of it the access's slug at once.
