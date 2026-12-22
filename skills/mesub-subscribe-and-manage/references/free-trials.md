@@ -51,7 +51,7 @@ A plan can give new subscribers days of access before the first payment. The wal
 
 - `null`: it can no longer be resumed. Absent: an older Mesub, and it resumes until `access_until`.
 - Resumed in time, the trial goes on with the same end. After the trial's end the customer subscribes again: no new trial, and the first payment is taken at once. From day 30 the cancelled one is closed first.
-- Word a cancellation in the trial as **"Mesub will charge you nothing."** Never promise more: on Solana, the wallet that owns the plan can still take one payment until the billing period ends, day 30 here.
+- Word a cancellation in the trial as **"Mesub will charge you nothing."** Never promise more: on Solana, the wallet that owns the plan can still take one payment until the billing period ends, day 30 here. The same is true of a cancellation on day 33, until day 60.
 
 ## Stopped by the merchant
 
