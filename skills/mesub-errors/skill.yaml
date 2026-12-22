@@ -34,4 +34,5 @@ sources:
   - src/docs/subscribe.mdx
   - src/docs/access.mdx
   - src/docs/react.mdx
+  - src/docs/free-trials.mdx
   - public/openapi.json

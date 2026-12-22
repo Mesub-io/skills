@@ -13,12 +13,14 @@ owns:
   - subscribing from the server with mesub.subscriptions.create, transaction and submit
   - cancel, resume and close from the server, and a subscription's payments
   - a subscription's statuses and what each allows
+  - free trials, from the versions they need to a customer the merchant stopped
 use_when:
   - a React app needs its own subscribe button, or must react when a subscription is made
   - a customer must be able to cancel, resume or close a subscription from the app
   - the widget must match the app's design, or its "Cancel any time" link must lead to the app's own page
   - an app without the widget must subscribe or manage from its own server and its own wallet UI
   - a call to the widget routes answers something unexpected
+  - a plan gets, or has, a free trial
 do_not_use_when:
   - the project has no Mesub code yet, or the routes and the provider are not in place
   - the task is gating a route or a page on a plan, or its refusals and outage behaviour
@@ -36,3 +38,4 @@ sources:
   - src/docs/subscribe.mdx
   - src/reference/subscriptions/transaction.mdx
   - src/docs/manage.mdx
+  - src/docs/free-trials.mdx

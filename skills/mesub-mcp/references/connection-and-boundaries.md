@@ -94,7 +94,7 @@ No tool does any of these, and Mesub gives an agent no other way to them. Asking
 | Resend an old webhook delivery | The dashboard, on the endpoint's deliveries |
 | Change where the mails to subscribers send them (`manage_url`) | The dashboard. `get_project` shows it, read only |
 | See a customer's email | Nowhere through the server: no result carries one. `check_access` takes an email as input only |
-| Cancel or change a customer's subscription | Nowhere on the merchant's side, the dashboard included: only the subscriber's own wallet can |
+| Cancel or change a customer's subscription | Only the subscriber's own wallet cancels. The merchant can stop one, so that Mesub charges it no more, and no tool here does |
 | Refund a charge | Not through Mesub, which never holds the money. The merchant sends it back from their own wallet if they choose |
 
 When asked for one of them: say it cannot be done through the server, say where it is done, and stop. Do not look for a tool that comes close. `update_project` renames the project in the dashboard and does nothing else (published plans keep the old name on chain until the merchant signs an update); `update_retry_policy` changes retries and nothing else of a plan; `delete_webhook` is not a way to "reset" anything.

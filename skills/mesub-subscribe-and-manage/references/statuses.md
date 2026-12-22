@@ -1,16 +1,17 @@
 # Statuses, and what each allows
 
-The same nine statuses on a subscription read on the server (`ServerSubscriptionStatus` of `@mesub/node`) and in the browser (`MesubSubscriptionStatus` of `@mesub/react`). New ones may be added: keep a default branch.
+The same ten statuses on a subscription read on the server (`ServerSubscriptionStatus` of `@mesub/node`) and in the browser (`MesubSubscriptionStatus` of `@mesub/react`). New ones may be added: keep a default branch.
 
 An access answer (`access`, `hasAccess`, a guard's `answer`) is another type, `SubscriptionStatus`: it has no `expired`, and adds `none` for a customer with nothing on the plan. A test or a branch on an access answer's `status` never compares it with `expired`.
 
 | `status` | What it is | Shown by the widget's lists | Allows |
 |---|---|---|---|
 | `pending` | A checkout prepared, nothing landed yet. Mesub settles it within the hour | No | Nothing |
+| `trialing` | In its free trial: access, nothing paid yet. `free-trials.md` in this folder | Yes, as "Free trial" | Cancel |
 | `active` | Running and paid. In the last period of a plan with an end date it has no `next_charge_at` | Yes | Cancel |
 | `unpaid` | A payment is late. `late_reason` and `next_retry_at` say more | Yes, as "Payment late" | Cancel |
-| `stopped` | Stopped after missed payments. Nothing more is charged. `stop_reason` says why | Yes | Cancel; Close at once when `stop_reason` is `authority_closed` |
-| `cancelled` | Cancelled, with the paid period still running | Yes | Resume, until `access_until` |
+| `stopped` | Stopped after missed payments, or by the merchant. Mesub charges nothing more. `stop_reason` says why | Yes | Cancel; Close at once when `stop_reason` is `authority_closed` |
+| `cancelled` | Cancelled, with the paid period still running | Yes | Resume, until `resume_until` (`access_until` when it is absent) |
 | `ended` | Over. `end_reason` says why: `plan_ended` when its plan reached its end date | Yes | Close while `closable` is true |
 | `failed` | A checkout that did not become a subscription: what landed is not Mesub's. Comes with a `reason` on submit | No | Nothing |
 | `expired` | A checkout nobody signed in time | No | Nothing |
@@ -22,13 +23,15 @@ A `cancelled` subscription reads `ended` once its end date has passed, with `end
 
 ## Why it stopped: `stop_reason`
 
-Set only on a `stopped` subscription, `null` otherwise and on one that stopped before Mesub recorded why. Word it for the customer from this, not from the status:
+Set on a `stopped` subscription, `null` otherwise and on one that stopped before Mesub recorded why. Only `merchant` stays once it is `cancelled` or `ended`. Word it for the customer from this, not from the status:
 
 | `stop_reason` | Say | What they can do |
 |---|---|---|
 | `out_of_retries` | "Every retry of the missed payment failed" | Subscribe again, or cancel and close once the period ends |
 | `retry_deadline_passed` | "The last day to pay the missed payment passed" | The same |
 | `authority_closed` | "Your wallet closed the authorisation that let us charge it" | It cannot come back: close it now to get its deposit back, then subscribe anew if they want |
+| `merchant` | "The merchant stopped this subscription" | Contact the merchant, who alone can let them back in. Cancel, then close |
+| `trial_over` | "You resumed it after its free trial had ended" | Subscribe again, with no new trial, or cancel and close |
 | `null`, or another | "Payments stopped" | Keep a default branch: values are added |
 
 ## On a plan with an end date
@@ -76,11 +79,13 @@ So `status: 'active'` with `access: false` is not only a plan past its end date:
 |---|---|
 | `access` | Whether it grants access now. The one answer to "is this customer paid up": never derive it from `status` |
 | `access_until` | When access ends unless a charge renews it, never later than the plan's end date. `null` while `access` is false |
+| `trial_ends_at`, `trial_days` | Its free trial: when it ends or ended, and its length. `null` without one. Neither says that it paid |
+| `resume_until` | On `cancelled` only: until when it can be resumed, `null` when it no longer can |
 | `next_charge_at` | The next charge of a running one. `null` in the last period of a plan with an end date: show `access_until` instead |
 | `next_retry_at` | The next try of a late one. Never set together with `next_charge_at`. `null` when the plan ends before the retry |
 | `payment_status` | `paid`, `late` or `none` |
 | `late_reason` | On `unpaid`, and on `stopped` for the payment it stopped on: `insufficient_balance` (adding funds fixes it), `approval_revoked` (adding funds does not), `authority_closed` (final), or `null` |
-| `stop_reason` | On `stopped`: `out_of_retries`, `retry_deadline_passed` or `authority_closed`, see above |
+| `stop_reason` | On `stopped`: see above |
 | `end_reason` | On `ended`: `cancelled`, `plan_removed`, `plan_replaced`, `plan_ended`, `closed_elsewhere` (the subscription account closed outside Mesub) or `closed` |
 | `closable`, `closable_from` | Whether the wallet can close it now and get the subscription account's deposit back, and from when if not: see above |
 | `blocked_since`, `blocked_reason` | Since when its charges are blocked for a cause that is not the customer's, and whose cause. Both `null` otherwise: see above |

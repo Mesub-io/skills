@@ -10,6 +10,7 @@ This skill holds the tables a diagnosis needs. The docs are the reference when t
 | [Subscribe from your server](https://docs.mesub.io/docs/subscribe) | How long submit takes, the unknown outcome, the refusals of create and submit |
 | [Check access](https://docs.mesub.io/docs/access) | What a guard answers, the errors of an access call, the outage fallback |
 | [React widget](https://docs.mesub.io/docs/react) | What the widget shows when something goes wrong |
+| [Free trials](https://docs.mesub.io/docs/free-trials) | The codes and reasons of a trial, and of a customer the merchant stopped |
 
 `public/openapi.json` of the docs repository lists, route by route, the codes that route answers.
 
