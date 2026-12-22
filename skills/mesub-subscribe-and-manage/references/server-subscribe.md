@@ -176,6 +176,7 @@ Thrown as a `MesubError`. `apiCode` is Mesub's own code, `code` the SDK's broade
 | `create` | `payment_pending` | This wallet's subscription to the plan is `unpaid`: it pays it now or cancels it, never a second one |
 | `create`, `transaction`, `submit` | `subscription_cancelled` | This wallet's subscription to the plan is cancelled: resume it, or close it then subscribe again. See below |
 | `create`, `transaction`, `submit` | `stopped_by_merchant` | The merchant stopped this customer: say to contact them. Never answer it with `reopen: true` unasked |
+| `create`, `transaction` | `network_unavailable` (503) | Wait for `Retry-After`, then the same call. When the message says "Do not pay again", an earlier payment of this wallet is not confirmed yet: never offer to pay again or another wallet |
 | `create`, `transaction` | `transaction_refused` | The wallet has a subscription to this plan made without Mesub. Creating again does not help: the customer cancels it in their wallet, closes it, then subscribes |
 | `create` | `seat_cap_reached` | The project has no subscriber left on its tier (30 on Free): the merchant's to change, nothing for the customer |
 | `create` | `plan_not_found` | Fix the slug |

@@ -72,9 +72,11 @@ A plan can give new subscribers days of access before the first payment. The wal
 - Ask the user which `access` they want: `now` takes paid days away. Mesub refunds nothing. The answer's `cut` (`kind`, `from`, `until`) names the days taken, `null` for none.
 - It reads `stopped`, `stop_reason` `merchant`, kept once cancelled or ended. A resume or a checkout answers `stopped_by_merchant`, for that wallet and for the same `external_id`. Do not offer Subscribe or Resume: say to contact the merchant, and offer Cancel, since the plan's owner could still charge on Solana until the customer cancels.
 - `@mesub/react` 0.2.0 words a stop right. Letting someone back needs 0.2.1: an older one says "Sign and pay" to a customer who pays nothing. On a page of the app's own, a `no_charge_until` on the checkout means "no payment now", and is the date of the next charge.
-- `reopen: true` on `POST /v1/subscriptions` lets back and creates the checkout in one call. It never comes from the browser.
+- `reopen: true` on `POST /v1/subscriptions` lets back and creates the checkout in one call, or hands back the one they had open and never sent. It never comes from the browser.
 
-What they pay when they come back, at 10 USDC every 30 days:
+- **A payment signed before can still be on its way when they come back.** `create` then answers 409 `comeback_in_flight`, or 503 `network_unavailable` with "Do not pay again". Handle both: wait, then create again. Never ask to pay again, and never offer another wallet meanwhile: only the wallet that signed is held back, and another one would pay twice.
+
+What they pay when they come back, at 10 USDC every 30 days. With another wallet they start over, as a new subscriber:
 
 | Plan | Stopped | Back on | Pays now | Next charge |
 |---|---|---|---|---|
@@ -97,7 +99,7 @@ What they pay when they come back, at 10 USDC every 30 days:
 | `pull_running` (retryable), on a stop | It is being charged or stopped: again after `Retry-After` |
 | `subscription_not_active`, on a stop | It is over, is still a checkout, or the customer came back with a new one: stop that one |
 | `subscription_not_stopped`, on a reopen | The merchant did not stop it, or the customer is back |
-| `comeback_in_flight` (retryable) | A checkout signed before the stop may still be paid: again in a minute |
+| `comeback_in_flight`, or 503 `network_unavailable` with "Do not pay again" (retryable) | A payment signed before may still land: wait, ask again, never pay again |
 | `subscription_stopped` | Let back, but paid days are left and the old subscription is over on Solana. Mesub's `message` says from when to subscribe |
 | `transaction_refused`, on `create` | The wallet has this plan already, made without Mesub: it cancels and closes that one first |
 | `resume_undated` (retryable) | Mesub does not know yet whether a resume beat the trial's end: ask again in a moment, nothing to sign |
