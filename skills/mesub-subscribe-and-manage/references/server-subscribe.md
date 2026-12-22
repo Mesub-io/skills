@@ -19,12 +19,12 @@ If the app is React and has no reason to own the wallet step, use the widget ins
 const { subscription, transaction, terms, costs } = await mesub.subscriptions.create({
     plan: 'pro',
     wallet, // the wallet that signs and pays
-    external_id: user.id, // optional: the app's own id for this customer
+    external_id: user.id, // the app's own id for this customer: always send it if they log in
     email: user.email, // optional: where their notices go
 });
 ```
 
-- **Pass `external_id` when the app has a login**, from the verified session. It is how an access check by `external_id` finds this customer later, whichever wallet pays. Without it the subscription is only known by its wallet.
+- **Always pass `external_id` when the app has a login**: the user's id that never changes, from the verified session. Never the email, never a fixed value. Without it the subscription is only known by its wallet. The full rule, and what to do for subscribers made without it: `mesub-quickstart`, step 3.
 - `wallet` is the address the page's wallet connected. `plan` is chosen on the server from a list the app wrote, not copied from the request unchecked.
 - Keep `subscription.id`. Send `terms` and `costs` to the page. The `transaction` of `create` is already ageing: the wallet signs the one of step 3.
 - `create` is sent once and never retried by the SDK.

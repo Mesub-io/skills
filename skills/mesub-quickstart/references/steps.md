@@ -70,7 +70,24 @@ customer: (req) => (req.user ? { external_id: req.user.id } : null)
 
 - **It must come from a session the app verified, never from the request itself.** Not the query string, not the body, not a header the browser sets, not a wallet address the page sends. Why: every subscription is tied to what this function returns, and a paid route is opened on it. A function that reads `req.query.user` lets anyone type a subscriber's id and get their access.
 - Return `null` when nobody is signed in. The routes then answer 401, and the widget tells the visitor to sign in first.
-- Name the customer by `external_id`, the app's own stable id for the user. Use the same one everywhere: the routes and every paid route must name the same person the same way, or the subscription made under one name is not found under the other.
+- Name the customer by `external_id`, as below. Use the same one everywhere: the routes and every paid route must name the same person the same way, or the subscription made under one name is not found under the other.
+
+### Always send `external_id`
+
+The API accepts a subscription without it. **Send it anyway whenever the app has a login, without waiting to be asked**, on the widget routes, the paid routes and every server-side checkout. Why: Mesub sees wallets, not people. When `user_42` subscribes with wallet A then connects wallet B, only this id says they are one person. Without it:
+
+- a check about wallet B answers no access, though they paid;
+- a customer the merchant stopped subscribes again with wallet B;
+- the app cannot tell that a "new" wallet already had a trial.
+
+Which id:
+
+- the user's own id in the app's database, one that never changes. **Not the email**: once it changes, what they paid for is no longer found;
+- **never a fixed value**, not even as a placeholder: every customer becomes the same person. One payment gives access to all, each sees the others' subscriptions, and stopping one keeps everybody from subscribing to that plan.
+
+What Mesub looks at: access and lists, the one name asked with; a stop by the merchant, the wallet and the `external_id`; the plan's free trial, the wallet only. The email never keeps anyone out.
+
+**If the app already has subscribers made without it**, tell the user before changing anything. A running subscription never receives the id: the API cannot add it, and the next subscription of that customer carries it. Until then ask `hasAccess({ external_id })` first, then `hasAccess({ wallet })` with a wallet that user proved is theirs, or paying customers lose their access. The widget does not list those subscriptions, and a stop on one keeps out its wallet only.
 
 ## Step 4: gate one paid route
 

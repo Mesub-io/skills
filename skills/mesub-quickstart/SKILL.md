@@ -54,7 +54,7 @@ Copy an asset, adapt its `ADAPT` lines. What each framework needs beyond that: `
 - **Never ask for the API key in the conversation, and never write its value anywhere.** Check that the name is set without reading the value. Why: a pasted or committed key is leaked and must be rotated.
 - **Never give the key a browser prefix** (`NEXT_PUBLIC_`, `VITE_` and the like), never import it in client code, never log it. Say "API key".
 - **`customer` comes from a session the app verified, never from the request itself**: not the query, the body, a header or a wallet the page sends. Why: an id read from the request lets anyone type a subscriber's id and get their access. Return `null` when nobody is signed in.
-- **Name the customer the same way everywhere**, by `external_id`, the app's own id for the user. Otherwise a subscription made under one name is not found under the other.
+- **Always send `external_id`**, the app's stable id for the user, the same everywhere: never the email, never a fixed value. Why, and existing subscribers: `references/steps.md`, step 3.
 - **If an install says a package does not exist, stop and tell the user**: `references/steps.md`, step 2. No lookalike, no copied SDK source, no raw HTTP calls instead. Why: a lookalike package is how a key gets stolen.
 - **Gate on the server.** Hiding a button is not a gate.
 - **Do not catch the check's errors as "not subscribed"**, do not cache its answer, and do not store "is subscribed" in the app's database. The SDK caches and handles an outage itself; a wrong key or slug throws on purpose.

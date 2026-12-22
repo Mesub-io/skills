@@ -10,8 +10,9 @@ A plan can give new subscribers days of access before the first payment. The wal
 - An app that calls the REST API without `@mesub/node` sends `Mesub-Client-Features: trial` on `create` and `transaction`, once its page shows the trial and its first charge date.
 - `subscription.created` no longer means "paid": check every handler that books revenue on it.
 - The user sets the trial on the plan, in the dashboard: the plan's **Settings** tab, **Free trial**. No code sets it. 730 days at most.
-- **The plan's trial is once per wallet, not per person.** The same customer with a second wallet gets a second trial, with the same `external_id` too.
-- Name every customer by `external_id` (what `customer` returns, or the field of `create`). Without it, a customer the merchant stopped comes back with another wallet.
+- **Check that every checkout sends `external_id`** (what `customer` returns, or the field of `create`). Without it, a customer the merchant stopped comes back with another wallet, and "One trial per person" below cannot work.
+- Tell the user what a customer's wallet needs: some SOL, and an account for the plan's token ("In the app", below).
+- **The plan's trial is once per wallet, not per person.** The same customer with a second wallet gets a second trial, with the same `external_id` too. Never promise one trial per customer.
 
 ## The dates
 
@@ -44,6 +45,21 @@ A plan can give new subscribers days of access before the first payment. The wal
 - **`trial_days` in the body of `POST /v1/subscriptions` sets one customer's trial**: a length, or `0` for none. Left out, the plan's own applies. Decide it on the server, never from the browser.
 - **Never send the same `trial_days` for everybody.** Mesub gives the length asked for each time it is asked: a customer who closes their subscription and subscribes again gets another trial. Send it for chosen customers who have not subscribed yet, and leave it out for the others. Over a stopped subscription it is refused with `trial_not_available`.
 - `subscriptions.create` of `@mesub/node` 0.3.0 does not send `trial_days` or `reopen`, and drops them silently. Search the installed types first. When they are not there, call the route from the server with the API key and `Mesub-Client-Features: trial`.
+
+## One trial per person
+
+Mesub does not do it: the app's server can, on its own checkout call. The widget routes of `@mesub/node` 0.3.0 send no `trial_days`, so with the widget the trial stays once per wallet. Say so to the user.
+
+```ts
+let subscribedBefore = false;
+for await (const past of mesub.subscriptions.listAll({ external_id: user.id, plan: 'pro' })) {
+    if (past.confirmed_at !== null) subscribedBefore = true; // null: a checkout never finished
+}
+const trial_days = subscribedBefore ? 0 : undefined; // 0: no trial, they pay now
+```
+
+- Trials, paid, stopped and closed subscriptions all count. Without `plan`, those of every plan do.
+- Not found: a subscription made without `external_id`. Not prevented: two checkouts opened at the same time on two wallets.
 
 ## Cancel and resume
 
