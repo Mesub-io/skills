@@ -107,7 +107,7 @@ Read it before telling a customer to top up.
 | `out_of_retries` | Every retry of the missed payment failed | Subscribe again |
 | `retry_deadline_passed` | On the Free tier, the last day to pay the missed payment passed | Subscribe again |
 | `authority_closed` | The wallet closed the account that lets Mesub charge it, for good | Not come back on it. Close it now (`closable` is true) to get the subscription account's deposit back |
-| `merchant` | The merchant stopped it | Contact the merchant: they cannot subscribe again alone |
+| `merchant` | The merchant stopped it | Contact the merchant: they cannot subscribe again until the merchant lets them back |
 | `trial_over` | Resumed in the wallet after its free trial had ended | Subscribe again |
 | `null` | Stopped before Mesub recorded why | |
 

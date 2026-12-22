@@ -29,6 +29,7 @@ sources:
   - src/docs/webhooks.mdx
   - src/docs/testing.mdx
   - src/docs/free-trials.mdx
+  - src/docs/stop-a-customer.mdx
   - src/reference/webhooks/overview.mdx
   - src/reference/webhooks/subscription-renewal-upcoming.mdx
   - src/reference/webhooks/test.mdx

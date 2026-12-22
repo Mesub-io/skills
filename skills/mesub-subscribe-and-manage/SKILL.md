@@ -101,7 +101,7 @@ This skill works alone: never assume another is installed. A task outside it: na
 - `references/server-manage.md`: cancel, resume, close (`closable`), refusals, payments.
 - `references/plan-token.md`: a plan's token (unverified, Token-2022), `amount_usd`.
 - `references/statuses.md`: the statuses, what each allows, `stop_reason`, blocked charges.
-- `references/free-trials.md`: before a plan gets a trial, dates, `resume_until`.
+- `references/free-trials.md`: trials; stopping a customer, letting them back.
 - `references/docs.md`: the docs pages behind this skill.
 - `references/kit-directory.md`: every skill, its install and docs.
 

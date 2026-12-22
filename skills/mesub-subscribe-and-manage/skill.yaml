@@ -21,6 +21,7 @@ use_when:
   - an app without the widget must subscribe or manage from its own server and its own wallet UI
   - a call to the widget routes answers something unexpected
   - a plan gets, or has, a free trial
+  - the merchant wants to stop one customer, or let back one they stopped
 do_not_use_when:
   - the project has no Mesub code yet, or the routes and the provider are not in place
   - the task is gating a route or a page on a plan, or its refusals and outage behaviour
@@ -39,3 +40,4 @@ sources:
   - src/reference/subscriptions/transaction.mdx
   - src/docs/manage.mdx
   - src/docs/free-trials.mdx
+  - src/docs/stop-a-customer.mdx

@@ -9,6 +9,7 @@ This skill holds what a webhook handler needs. The docs hold the rest, and they 
 | [subscription.renewal_upcoming](https://docs.mesub.io/reference/webhooks/subscription-renewal-upcoming) | A full payload of that event |
 | [test](https://docs.mesub.io/reference/webhooks/test) | A full payload of a test delivery |
 | [Free trials](https://docs.mesub.io/docs/free-trials) | What each trial event means, and how to count trials |
+| [Stop a customer](https://docs.mesub.io/docs/stop-a-customer) | What a stop and a return send, and why `subscription.stopped` can come twice |
 | [Test your integration](https://docs.mesub.io/docs/testing) | Everything else the fake of `@mesub/node/testing` does |
 
 - **The installed package decides what compiles.** Before using an event name, a field or an option, search the `.d.ts` files of `node_modules/@mesub/node/dist` and `node_modules/@mesub/node/README.md`. Never write a call from memory.

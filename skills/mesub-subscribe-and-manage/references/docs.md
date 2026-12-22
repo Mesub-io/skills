@@ -8,7 +8,8 @@ This skill holds what the wallet side and the server calls need. The docs hold t
 | [Subscribe from your server](https://docs.mesub.io/docs/subscribe) | The steps without the widget, with a full answer of `create` |
 | [Fresh transaction](https://docs.mesub.io/reference/subscriptions/transaction) | `POST /v1/subscriptions/:id/transaction`: every answer and refusal |
 | [Manage from your server](https://docs.mesub.io/docs/manage) | Cancel, resume, close, and every reason an attempt can carry |
-| [Free trials](https://docs.mesub.io/docs/free-trials) | The dates, stopping and letting back in, the webhooks, every code |
+| [Free trials](https://docs.mesub.io/docs/free-trials) | Lengths, who gets a trial, the dates, the webhooks, every code |
+| [Stop a customer](https://docs.mesub.io/docs/stop-a-customer) | The two calls, what the customer pays when they come back, the webhooks |
 
 - If a page cannot be read, say so and work from the installed package: `node_modules/@mesub/react/README.md`, `node_modules/@mesub/node/README.md` and their type declarations. Do not guess what the page said.
 - Before using a prop, an option or a method this skill does not show, check it in the installed types (`node_modules/@mesub/react/dist/index.d.ts`, `node_modules/@mesub/node/dist/index.d.ts`). Never write a call from memory.

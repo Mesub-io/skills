@@ -35,4 +35,5 @@ sources:
   - src/docs/access.mdx
   - src/docs/react.mdx
   - src/docs/free-trials.mdx
+  - src/docs/stop-a-customer.mdx
   - public/openapi.json

@@ -30,7 +30,7 @@ Set on a `stopped` subscription, `null` otherwise and on one that stopped before
 | `out_of_retries` | "Every retry of the missed payment failed" | Subscribe again, or cancel and close once the period ends |
 | `retry_deadline_passed` | "The last day to pay the missed payment passed" | The same |
 | `authority_closed` | "Your wallet closed the authorisation that let us charge it" | It cannot come back: close it now to get its deposit back, then subscribe anew if they want |
-| `merchant` | "The merchant stopped this subscription" | Contact the merchant, who alone can let them back in. Cancel, then close |
+| `merchant` | "The merchant stopped this subscription" | Contact the merchant, who alone can let them back. Cancel, then close |
 | `trial_over` | "You resumed it after its free trial had ended" | Subscribe again, with no new trial, or cancel and close |
 | `null`, or another | "Payments stopped" | Keep a default branch: values are added |
 

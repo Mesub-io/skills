@@ -211,7 +211,7 @@ Read **`list_accesses`** first: an offer prepared with `access` the plan's slug 
 
 No tool does any of these. Say which is which:
 
-- **Cancelling**: only the subscriber's own wallet can cancel a subscription, from the app's manage window. The merchant can stop it, so that Mesub charges it no more, and no tool does that either.
+- **Cancelling**: only the subscriber's own wallet can cancel a subscription, from the app's manage window. The merchant can stop it, so that Mesub charges it no more, then let the customer back: in the dashboard, under **Subscriptions**, or from their server. No tool does that either.
 - **A refund**: Mesub never holds the money: a charge goes from the subscriber's wallet to the merchant's. So there is no refund through Mesub. The merchant sends the amount back from their own wallet if they choose.
 - **The tier and the API key**: in the dashboard, by the merchant. An API key is never pasted into a conversation: the merchant copies it from the dashboard to their host's settings themselves.
 

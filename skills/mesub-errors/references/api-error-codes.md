@@ -93,16 +93,16 @@ Answered in the dashboard when the user publishes a plan, signs one from To sign
 | `wallet_mismatch` | 403 | no | Never answered by the API to an API key: the widget routes of `@mesub/node` answer it when the customer is named by wallet and another wallet tries to subscribe | Ask for the wallet the customer signed in with: see `where-it-failed.md` |
 | `payment_pending` | 409 | no | This wallet's subscription to the plan is `unpaid`: a payment failed | No new subscription: the late one is paid or cancelled. Read `late_reason` (`reasons.md`). On `insufficient_balance` the customer adds funds; on Dev and Business the next automatic retry then pays, on Free nothing retries by itself, so someone pays it now (the customer's Pay now, or the user's retry from the dashboard) before `retry_deadline`. On `approval_revoked` adding funds does not help: the customer cancels, closes once `closable`, then subscribes again |
 | `subscription_cancelled` | 409 | no | On a subscribe (`create`, `transaction`, `submit`): this wallet's subscription to the plan is cancelled. From API v0.1.10 (`@mesub/node` 0.1.7) the body adds `subscription_id`, `can_resume` and `closable_from`, see below. On `cancel`: cancelled already | `can_resume` true: resume that subscription rather than subscribe again. Else close it (from `closable_from` when set), then subscribe again. `subscription_id` null: it is another customer's on this wallet, show Mesub's `message` |
-| `subscription_stopped` | 409 | no | The wallet's subscription stopped after missed payments | Read the subscription back and show Mesub's `message`. This table cannot say more: read the errors page named in `docs.md` |
+| `subscription_stopped` | 409 | no | The wallet's subscription is stopped, and this route cannot start it again: after missed payments and a cancellation; let back by the merchant with paid days left, once it is over on Solana; or, on `resume`, resumed after its free trial had ended | Show Mesub's `message`: it says what to do, and from when |
 | `subscription_terms_changed` | 409 | no | The plan's terms changed since the wallet's subscription stopped | Create again so the customer reads and signs the terms as they are now |
-| `comeback_in_flight` | 409 | yes | A return to this plan may still land | Ask again later, and read the subscription back first |
+| `comeback_in_flight` | 409 | yes | A return to this plan may still land, or a checkout signed before the merchant stopped this customer | Ask again in a minute, and read the subscription back first: a new one could be a second payment |
 | `comeback_landed` | 409 | no | A return to this plan landed and is being confirmed | Read the subscription: it is there |
 | `comeback_period_rolling` | 409 | yes | A return asked within about two minutes of the end of a billing period | Wait for `Retry-After`, then **create again**: a transaction built before the wait is not taken |
 | `subscription_changed` | 409 | yes | Another call took the waiting subscription over meanwhile | Ask again: it settles |
 | `trial_client_outdated` | 409 | no | The plan has a free trial, and the caller does not say it can show one. Nothing was signed or charged | Update to `@mesub/node` 0.3.0 and `@mesub/react` 0.2.0, or later. A REST caller sends `Mesub-Client-Features: trial` |
-| `trial_length_unavailable` | 400 | no | The free trial leaves no room to retry its first charge, or ends too late for the plan | The body adds `shorter_trial_days` and `longer_trial_days`, the nearest lengths that work, or `null` (`shorterTrialDays`, `longerTrialDays` on the `MesubError`). The user picks one |
+| `trial_length_unavailable` | 400 | no | The free trial leaves no room to retry its first charge, ends too late for the plan, or is longer than 730 days | The body adds `shorter_trial_days` and `longer_trial_days`, the nearest lengths that work, or `null` (`shorterTrialDays`, `longerTrialDays` on the `MesubError`). The user picks one |
 | `trial_not_available` | 409 | no | `trial_days` was asked for a wallet that comes back to its subscription | Ask again without a trial |
-| `stopped_by_merchant` | 409 | no | The merchant stopped this customer. Also on `resume`. It holds for the wallet and for the same `external_id`, even once closed | Say to contact the merchant. Only their server lets the customer back in, with `reopen: true` on `POST /v1/subscriptions`: never send it as a retry |
+| `stopped_by_merchant` | 409 | no | The merchant stopped this customer. Also on `resume`. It holds for the wallet and for the same `external_id`, even once closed | Say to contact the merchant. Only they let the customer back, from the dashboard, `POST /v1/subscriptions/{id}/reopen` or `reopen: true` on `POST /v1/subscriptions`: never as a retry, only on the user's wish |
 
 ### `subscription_cancelled` on a subscribe
 
@@ -135,15 +135,16 @@ Resume and close are signed by the wallet that pays. From 0.1.5, `@mesub/react` 
 | `not_our_transaction` | 400 | no | The transaction is not the one Mesub built, or the wallet's signature on it is missing or wrong | Send back the last transaction Mesub handed out (`create`, or `subscriptions.transaction(id)` after it), signed and not rebuilt |
 | `transaction_not_built` | 409 | no | Submitted before any transaction was built | Call `create` first |
 | `transaction_expired` | 409 | no | The transaction was signed too late: it lives about half a minute. Nothing was sent | Ask for a new transaction with `subscriptions.transaction(id)`, have the wallet sign it at once, and the terms again if `terms.message` changed, then submit under the same id. Never create a new subscription for it |
-| `transaction_refused` | 409 | no | The network's simulation refused the transaction. Nothing was sent | Nothing was charged. Create again; if it repeats, give the user Mesub's `message` as written |
-| `not_awaiting_signature` | 409 | no | The subscription is no longer waiting for a signature: settled, expired or failed | Read it back: its `status` says which |
+| `transaction_refused` | 409 | no | On `submit`: the network's simulation refused the transaction. On `create` and `transaction`: the wallet already has a subscription to this plan, made without Mesub. Nothing was sent | On `submit`: create again; if it repeats, give the user Mesub's `message` as written. On `create`: do not create again. The customer cancels that subscription in their wallet, closes it, then subscribes |
+| `not_awaiting_signature` | 409 | no | The subscription is no longer waiting for a signature: settled, expired or failed. Or the merchant stopped the customer while the call ran | Read it back: its `status` says which |
 
 ## Managing (`cancel`, `resume`, `close` and their confirms)
 
 | API code | Status | Wait | What it means | What to do |
 |---|---|---|---|---|
 | `subscription_not_found` | 404 | no | No subscription of the project under that id | Check the id, and that the key is the project's |
-| `subscription_not_active` | 409 | no | Cancel: it is not `trialing`, `active`, `unpaid` or `stopped` | Read its `status`: there is nothing to cancel |
+| `subscription_not_active` | 409 | no | Cancel: it is not `trialing`, `active`, `unpaid` or `stopped`. On the merchant's stop: it is over, is still a checkout, or the customer came back with a new one | Read its `status`: there is nothing to cancel or stop. Stop the new one |
+| `subscription_not_stopped` | 409 | no | Reopen: the merchant did not stop it, or the customer is back already | Nothing: one stopped after missed payments subscribes again alone |
 | `subscription_not_cancelled` | 409 | no | Resume or close: nothing cancelled it | Cancel first, or do nothing |
 | `subscription_ended` | 409 | no | Resume: the paid period or the free trial is over | Too late to resume: subscribe again |
 | `resume_undated` | 409 | yes | Resume: it was resumed around the end of its free trial, and Mesub does not know yet if it came in time | Nothing to sign: ask again in a moment |

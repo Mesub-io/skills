@@ -96,11 +96,12 @@ Thrown as a `MesubError`. `apiCode` says which. Keep a default branch: codes get
 | `apiCode` | When |
 |---|---|
 | `subscription_not_found` | No subscription of the project under that id |
-| `subscription_not_active` | `cancel`: it is not `active`, `unpaid` or `stopped` |
+| `subscription_not_active` | `cancel`: it is not `trialing`, `active`, `unpaid` or `stopped` |
 | `subscription_cancelled` | `cancel`: it was cancelled already |
 | `subscription_not_cancelled` | `resume` or `close`: nothing cancelled it |
 | `subscription_ended` | `resume`: the paid period or the free trial is over. Subscribe again |
-| `stopped_by_merchant` | `resume`: the merchant stopped it. Only they can let the customer back in |
+| `stopped_by_merchant` | `resume`: the merchant stopped it. Only they can let the customer back: `free-trials.md` |
+| `subscription_stopped` | `resume`: resumed after the free trial had ended, or stopped by the merchant, then let back. Subscribe again |
 | `resume_undated` | `resume`: resumed around the end of its free trial, and Mesub does not know yet if it came in time. Ask again in a moment |
 | `plan_removed` | `resume`: its plan is gone (was `plan_deleted`, which Mesub no longer answers) |
 | `close_too_early` | `close`: its end has not passed yet. Offer Close only when `closable` is true |
