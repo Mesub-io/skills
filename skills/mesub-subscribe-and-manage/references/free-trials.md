@@ -10,9 +10,9 @@ A plan can give new subscribers days of access before the first payment. The wal
 - An app that calls the REST API without `@mesub/node` sends `Mesub-Client-Features: trial` on `create` and `transaction`, once its page shows the trial and its first charge date.
 - `subscription.created` no longer means "paid": check every handler that books revenue on it.
 - The user sets the trial on the plan, in the dashboard: the plan's **Settings** tab, **Free trial**. No code sets it. 730 days at most.
-- **Check that every checkout sends `external_id`** (what `customer` returns, or the field of `create`). Without it, a customer the merchant stopped comes back with another wallet, and "One trial per person" below cannot work.
+- **Check that every checkout sends `external_id`** (what `customer` returns, or the field of `create`). Without it, another wallet is another customer: it gets a second trial, and lets back someone the merchant stopped.
 - Tell the user what a customer's wallet needs: some SOL, and an account for the plan's token ("In the app", below).
-- **The plan's trial is once per wallet, not per person.** The same customer with a second wallet gets a second trial, with the same `external_id` too. Never promise one trial per customer.
+- **The plan's trial is once per customer**: their wallet, and the same `external_id` on any other. On a second wallet they pay at once. Without `external_id`, once per wallet only.
 
 ## The dates
 
@@ -39,27 +39,12 @@ A plan can give new subscribers days of access before the first payment. The wal
 ## In the app
 
 - **With the widget there is nothing to build.** It says "Free for 7 days", "For new subscribers", and its button reads "Start free trial". `onSubscribed` then gets a `trialing` subscription: grant on `access`, never on `status === 'active'`.
-- On a page of the app's own, `plan.trial_days` is the plan's trial and `trial_days` on what `create` answers is this checkout's. They can differ: a wallet that already had this plan gets no trial. Word the button from the second.
+- On a page of the app's own, `plan.trial_days` is the plan's trial and `trial_days` on what `create` answers is this checkout's. They can differ: a customer who already had this plan gets no trial. Word the button from the second.
 - The wallet pays the deposit and the network fee itself: Mesub never pays them for a trial (`sponsor_declined.reason` is `trial`).
 - **A wallet that never received the plan's token cannot start a trial**: the Solana program needs its token account. The refusal is `insufficient_balance`. The customer receives any amount of the token, then tries again.
 - **`trial_days` in the body of `POST /v1/subscriptions` sets one customer's trial**: a length, or `0` for none. Left out, the plan's own applies. Decide it on the server, never from the browser.
 - **Never send the same `trial_days` for everybody.** Mesub gives the length asked for each time it is asked: a customer who closes their subscription and subscribes again gets another trial. Send it for chosen customers who have not subscribed yet, and leave it out for the others. Over a stopped subscription it is refused with `trial_not_available`.
-- `subscriptions.create` of `@mesub/node` 0.3.0 does not send `trial_days` or `reopen`, and drops them silently. Search the installed types first. When they are not there, call the route from the server with the API key and `Mesub-Client-Features: trial`.
-
-## One trial per person
-
-Mesub does not do it: the app's server can, on its own checkout call. The widget routes of `@mesub/node` 0.3.0 send no `trial_days`, so with the widget the trial stays once per wallet. Say so to the user.
-
-```ts
-let subscribedBefore = false;
-for await (const past of mesub.subscriptions.listAll({ external_id: user.id, plan: 'pro' })) {
-    if (past.confirmed_at !== null) subscribedBefore = true; // null: a checkout never finished
-}
-const trial_days = subscribedBefore ? 0 : undefined; // 0: no trial, they pay now
-```
-
-- Trials, paid, stopped and closed subscriptions all count. Without `plan`, those of every plan do.
-- Not found: a subscription made without `external_id`. Not prevented: two checkouts opened at the same time on two wallets.
+- `subscriptions.create` of `@mesub/node` 0.3.0 takes `trial_days` and `reopen`; an older one drops them silently. With the widget, the `trialDays` option of `mesubRoutes` answers the length, from the server.
 
 ## Cancel and resume
 
@@ -87,10 +72,10 @@ const trial_days = subscribedBefore ? 0 : undefined; // 0: no trial, they pay no
 
 - Ask the user which `access` they want: `now` takes paid days away. Mesub refunds nothing. The answer's `cut` (`kind`, `from`, `until`) names the days taken, `null` for none.
 - It reads `stopped`, `stop_reason` `merchant`, kept once cancelled or ended. A resume or a checkout answers `stopped_by_merchant`, for that wallet and for the same `external_id`. Do not offer Subscribe or Resume: say to contact the merchant, and offer Cancel, since the plan's owner could still charge on Solana until the customer cancels.
-- `@mesub/react` 0.2.0 words a stop right. Letting someone back needs 0.2.1: an older one says "Sign and pay" to a customer who pays nothing. On a page of the app's own, a `no_charge_until` on the checkout means "no payment now", and is the date of the next charge.
+- `@mesub/react` 0.2.0 words a stop right. So does letting someone back: an older one says "Sign and pay" to a customer who pays nothing. On a page of the app's own, a `no_charge_until` on the checkout means "no payment now", and is the date of the next charge.
 - `reopen: true` on `POST /v1/subscriptions` lets back and creates the checkout in one call, or hands back the one they had open and never sent. It never comes from the browser.
 
-- **A payment signed before can still be on its way when they come back.** `create` then answers 409 `comeback_in_flight`, or 503 `network_unavailable` with "Do not pay again". Handle both: wait, then create again. Never ask to pay again, and never offer another wallet meanwhile: only the wallet that signed is held back, and another one would pay twice.
+- **A payment signed before can still be on its way when they come back.** `create` then answers 409 `comeback_in_flight`, or 503 `network_unavailable` with "Do not pay again". Handle both: wait, then create again. Never ask to pay again, and never offer another wallet meanwhile: with the same `external_id` it is held back too, and without one it would pay twice.
 
 What they pay when they come back, at 10 USDC every 30 days. With another wallet they start over, as a new subscriber:
 
@@ -99,7 +84,7 @@ What they pay when they come back, at 10 USDC every 30 days. With another wallet
 | No trial, paid day 0 | Day 8 | Day 20, same wallet | Nothing | Day 30 |
 | | Day 8 | Day 20, another wallet | 10 USDC | Day 50 |
 | 7-day trial | Day 3 | Day 5, same wallet | Nothing | Day 7 |
-| | Day 3 | Day 5, another wallet | Nothing: a trial of its own. `trial_days: 0` on that checkout makes them pay | Day 12 |
+| | Day 3 | Day 5, another wallet | 10 USDC: one trial per customer | Day 35 |
 | | Day 8, paid day 7 | Day 20, same wallet | Nothing | Day 37 |
 | | Day 8, paid day 7 | Day 40, same wallet | 10 USDC | Day 70 |
 

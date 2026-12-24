@@ -24,7 +24,7 @@ New codes are added. None is renamed, save two before the first integrator: `pla
 | `rate_limited` | 429 | yes | Too many calls this minute | Wait for `Retry-After`. Then find the loop: per API key and per route, every read (access, plans, subscriptions, attempts, events) is limited to 1,000 a minute, every write (create, transaction, submit, cancel, resume, close, their confirms, retry) to 60 |
 | `internal_error` | 500 | yes | A failure on Mesub's side | Wait and send again later. Nothing to fix in the app |
 | `unavailable` | 503 | yes | Mesub cannot answer right now | Same |
-| `network_unavailable` | 503 | yes | The Solana network does not answer, on any call that reaches it: create, transaction, submit, retry, cancel, resume, close and their confirms. On create and transaction, also an earlier payment or free trial of this wallet that Solana has not confirmed yet: `message` says "Do not pay again", or names the trial | Wait for `Retry-After`, about ten seconds, then the same request. `submit` already does it. Never say that nothing was charged, ask to pay again or offer another wallet: it would be a second payment |
+| `network_unavailable` | 503 | yes | The Solana network does not answer, on any call that reaches it: create, transaction, submit, retry, cancel, resume, close and their confirms. On create and transaction, also an earlier payment or free trial of this customer, on this wallet or on another of the same `external_id`, that Solana has not confirmed yet: `message` says "Do not pay again", or names the trial | Wait for `Retry-After`, about ten seconds, then the same request. `submit` already does it. Never say that nothing was charged, ask to pay again or offer another wallet: it would be a second payment |
 
 ## Plans
 
