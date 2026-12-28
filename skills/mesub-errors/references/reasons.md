@@ -30,15 +30,19 @@ An installed `@mesub/node` whose types do not name `reason_code` still hands it 
 | `subscription_changed` | confirmCancel | It moved on while the cancellation was read, and was left as it is | Read it back and decide from its `status` |
 | `subscription_not_cancelled` | confirmResume | It is no longer cancelled: nothing to resume | Read it back |
 | `cancelled_subscription_remade`, `resume_unverified` | confirmResume | The cancelled one cannot be told to be the one on chain: it stays `cancelled` | Read it back. To ask Mesub support, quote the answer's `Mesub-Request-Id` header |
+| `trial_unverified` | submit | The free trial is on Solana, and Mesub could not read when it started: it stays `pending` | Submit the same body again in a moment. Never a second checkout. Mesub also settles it within the hour |
+| `return_unverified` | submit | A customer came back after a trial or a stop, and Mesub could not read the dates yet: it stays `pending` | The same. Never ask them to pay again |
+| `trial_over` | confirmResume | The resume landed after the free trial's end: it is now `stopped`, and Mesub charges nothing | The customer subscribes again |
+| `resume_undated` | confirmResume | Mesub does not know yet if the resume came before the free trial's end: it stays `cancelled` | Confirm again in a moment. Mesub also checks on its own |
 | any other | | A code newer than this file | Show `reason`, read the subscription, and decide from its `status` |
 
 Never compare `reason`'s text, and read the subscription too:
 
 | Call | Settled when | With a `reason` |
 |---|---|---|
-| `submit` | `subscription.access` is true (`active`, or `cancelled` if the wallet set an end) | `pending`: nothing landed, it may still (`transaction_expired`: ask a fresh transaction under the same id). `failed`: what landed is not what Mesub reserved. Create again once it is `expired` or `failed` |
+| `submit` | `subscription.access` is true (`active`, `trialing` in a free trial, or `cancelled` if the wallet set an end) | `pending`: nothing landed, it may still (`transaction_expired`: ask a fresh transaction under the same id). `failed`: what landed is not what Mesub reserved. Create again once it is `expired` or `failed` |
 | `confirmCancel` | No `reason_code`: `cancelled`, and `access_until` says when access ends | Nothing changed. Build a new transaction with `cancel` to try again |
-| `confirmResume` | No `reason_code`: `active` again | Nothing changed. Build again with `resume` |
+| `confirmResume` | No `reason_code`: `active` again, or `trialing` in a free trial | Nothing changed. Build again with `resume` |
 | `confirmClose` | No `reason_code`: `ended` with `end_reason: 'closed'` | Nothing changed. Build again with `close` |
 
 A confirm that timed out changed nothing by itself: send it again with the same signature. A transaction built and never sent changes nothing either.
@@ -68,13 +72,15 @@ So "a paying customer is locked out" on Free is the documented behaviour of an `
 
 ## `stop_reason`: why a subscription stopped
 
-Set only when `status` is `stopped`. Null on every other status, and on one that stopped before Mesub recorded why. Keep a default branch: values are added.
+Set when `status` is `stopped`. Null on every other status, save `merchant`, which stays once `cancelled` or `ended`, and null on one that stopped before Mesub recorded why. Keep a default branch: values are added.
 
 | `stop_reason` | What happened | What the customer can do |
 |---|---|---|
 | `out_of_retries` | Every retry of the missed payment failed | Come back by subscribing again, or cancel it and close it once the period ends |
 | `retry_deadline_passed` | On Free, the last day to pay the missed payment passed | The same |
 | `authority_closed` | The wallet closed the account that lets Mesub charge it, for good | Nobody can charge it again and it cannot come back. Close it now (`closable` is true) to get the subscription's deposit back |
+| `merchant` | The merchant stopped it | Nothing alone: a resume or a new checkout answers `stopped_by_merchant` |
+| `trial_over` | Resumed in the wallet after its free trial had ended | Subscribe again, or cancel it and close it |
 
 The webhook `subscription.stopped` carries the last charge's reason in its `detail.reason`; `data.stop_reason` is the one to branch on.
 

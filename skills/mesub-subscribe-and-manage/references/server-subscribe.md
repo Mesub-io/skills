@@ -19,12 +19,12 @@ If the app is React and has no reason to own the wallet step, use the widget ins
 const { subscription, transaction, terms, costs } = await mesub.subscriptions.create({
     plan: 'pro',
     wallet, // the wallet that signs and pays
-    external_id: user.id, // optional: the app's own id for this customer
+    external_id: user.id, // the app's own id for this customer: always send it if they log in
     email: user.email, // optional: where their notices go
 });
 ```
 
-- **Pass `external_id` when the app has a login**, from the verified session. It is how an access check by `external_id` finds this customer later, whichever wallet pays. Without it the subscription is only known by its wallet.
+- **Always pass `external_id` when the app has a login**: the user's id that never changes, from the verified session. Never the email, never a fixed value. Without it the subscription is only known by its wallet. The full rule, and what to do for subscribers made without it: `mesub-quickstart`, step 3.
 - `wallet` is the address the page's wallet connected. `plan` is chosen on the server from a list the app wrote, not copied from the request unchecked.
 - Keep `subscription.id`. Send `terms` and `costs` to the page. The `transaction` of `create` is already ageing: the wallet signs the one of step 3.
 - `create` is sent once and never retried by the SDK.
@@ -175,6 +175,9 @@ Thrown as a `MesubError`. `apiCode` is Mesub's own code, `code` the SDK's broade
 | `create`, `transaction`, `submit` | `comeback_approval_revoked` (409) | A return over the wallet's stopped subscription, and the wallet no longer approves this token. Subscribing again over it cannot work: the customer cancels the stopped subscription, closes it once `closable`, then subscribes again |
 | `create` | `payment_pending` | This wallet's subscription to the plan is `unpaid`: it pays it now or cancels it, never a second one |
 | `create`, `transaction`, `submit` | `subscription_cancelled` | This wallet's subscription to the plan is cancelled: resume it, or close it then subscribe again. See below |
+| `create`, `transaction`, `submit` | `stopped_by_merchant` | The merchant stopped this customer: say to contact them. Never answer it with `reopen: true` unasked |
+| `create`, `transaction` | `network_unavailable` (503) | Wait for `Retry-After`, then the same call. When the message says "Do not pay again", an earlier payment of this customer is not confirmed yet: never offer to pay again or another wallet |
+| `create`, `transaction` | `transaction_refused` | The wallet has a subscription to this plan made without Mesub. Creating again does not help: the customer cancels it in their wallet, closes it, then subscribes |
 | `create` | `seat_cap_reached` | The project has no subscriber left on its tier (30 on Free): the merchant's to change, nothing for the customer |
 | `create` | `plan_not_found` | Fix the slug |
 | `create`, `transaction`, `submit` | `plan_ended` | The plan is past its end date: stop offering it |

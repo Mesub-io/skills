@@ -14,7 +14,7 @@ const { body, headers } = await fake.webhook('subscription.renewed', {
 - `headers` holds `webhook-id`, `webhook-timestamp` and `webhook-signature`.
 - It is signed with `fake.webhookSecret`. `fake.client()` verifies with that same secret, so a handler given the fake's client accepts it. A handler that calls `verifyWebhook` by itself reads `MESUB_WEBHOOK_SECRET`: set it to `fake.webhookSecret` in the test's environment.
 
-Types `fake.webhook` takes (`WebhookEventType`): `subscription.created`, `subscription.renewal_upcoming`, `subscription.renewed`, `subscription.payment_failed`, `subscription.stopped`, `subscription.cancelled`, `subscription.resumed`, `subscription.ended`, `subscription.expired`, `subscription.access_granted`, `subscription.access_revoked`, `subscription.paused`, `subscription.unpaused`, `test`.
+Types `fake.webhook` takes (`WebhookEventType`): `subscription.created`, `subscription.renewal_upcoming`, `subscription.renewed`, `subscription.payment_failed`, `subscription.stopped`, `subscription.cancelled`, `subscription.resumed`, `subscription.ended`, `subscription.expired`, `subscription.access_granted`, `subscription.access_revoked`, `subscription.paused`, `subscription.unpaused`, `test`, and from `@mesub/node` 0.3.0 `subscription.trial_ending`, `subscription.trial_converted`, `subscription.trial_not_converted`.
 
 What `fields` may set:
 

@@ -141,8 +141,8 @@ function workFor(event: WebhookEvent): Work[] {
             // the subscriber's choice: tell the merchant, not the customer. Access follows from the access events.
             return [];
         case 'subscription.created':
-            // The first payment landed. event.data is the subscription; detailOf(event).first_payment
-            // is { amount, mint, signature }, null when none was recorded.
+            // It landed: paid, or in a free trial (event.data.status 'trialing'). Never book revenue on the
+            // event alone: detailOf(event).first_payment is { amount, mint, signature }, null when nothing was paid.
             return [];
         case 'subscription.renewed':
             // detailOf(event): amount, mint, period_start, period_end, signature
@@ -154,7 +154,8 @@ function workFor(event: WebhookEvent): Work[] {
         case 'subscription.stopped':
             // Mesub stopped charging. Branch on event.data.stop_reason, not on detailOf(event).reason:
             // 'authority_closed' cannot come back and can be closed now (event.data.closable);
-            // 'out_of_retries' and 'retry_deadline_passed' can subscribe again. Keep a default.
+            // 'out_of_retries' and 'retry_deadline_passed' can subscribe again; 'merchant' cannot, unless the
+            // merchant lets them back in. Keep a default.
             return [];
         case 'subscription.cancelled':
             // Access runs until event.data.access_until: do not cut it now.

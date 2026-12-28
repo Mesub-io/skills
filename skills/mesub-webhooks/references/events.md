@@ -52,11 +52,11 @@ The body above is the contract since `api_version` `2026-10-02`, and `WebhookEve
 
 | `type` | Sent when | `detail` |
 |---|---|---|
-| `subscription.created` | The first payment landed | `first_payment`, and `previous_id` on a wallet coming back after a stop |
+| `subscription.created` | It landed on Solana: with its first payment, or at the start of a free trial (`data.status` `trialing`) | `first_payment`, null in a free trial, `trial_ends_at` on a trial, and `previous_id` on a wallet coming back after a stop |
 | `subscription.renewal_upcoming` | A renewal is near, and whether it can pay | see below |
 | `subscription.renewed` | A period was paid | `amount`, `amount_received`, `mint`, `period_start`, `period_end`, `signature` |
 | `subscription.payment_failed` | A charge missed | `reason`, `amount`, `mint`, `period_start`, `period_end`, `next_retry_at`, `retry_deadline`, `retries_left`, `retry_mode` |
-| `subscription.stopped` | Mesub stopped charging after missed payments. `data.stop_reason` says why: `out_of_retries`, `retry_deadline_passed` or `authority_closed` | `reason` |
+| `subscription.stopped` | Mesub stopped charging, after missed payments or because the merchant stopped it. `data.stop_reason` says why | `reason` |
 | `subscription.cancelled` | The customer cancelled. Access runs to the period's end | empty |
 | `subscription.resumed` | A cancellation was undone | empty |
 | `subscription.ended` | It is over. `data.end_reason` says why: `cancelled` when a cancellation reached its end, `closed` when the account is closed, `plan_ended` at the end date of its plan, `plan_removed` or `plan_replaced` when the merchant removed or replaced the plan, `closed_elsewhere` when the account was closed outside Mesub | empty; on a cancellation's end, `changed_at` and `end_reason` `cancelled` |
@@ -65,6 +65,9 @@ The body above is the contract since `api_version` `2026-10-02`, and `WebhookEve
 | `subscription.access_revoked` | Access ended: it grants none now and did just before | `changed_at`, `blocked_reason`, `access_until`, `still_has_access`, `source` |
 | `subscription.paused` | A seat was parked: the project holds more subscribers than its tier allows | empty |
 | `subscription.unpaused` | A parked seat is back: the tier has room again | empty |
+| `subscription.trial_ending` | A free trial ends in three days, and whether its first charge can pay | as `renewal_upcoming` |
+| `subscription.trial_converted` | The first payment after a free trial landed, right after its `renewed` | empty |
+| `subscription.trial_not_converted` | A free trial will never lead to a payment | `reason` |
 | `purchase.paid` | A one-time purchase is paid: its transaction is final with the exact amount. Once per purchase. `data` is the purchase, not a subscription, and there is no `sequence`. See "A purchase" | empty |
 | `test` | A test that names no event, as the Mesub MCP server's `send_test_webhook` sends without `event`. The dashboard's **Send test** always sends one of the endpoint's events | empty |
 
@@ -89,6 +92,7 @@ Deliveries arrive in any order: a retry of an old event can land after a newer o
 
 - **Apply one subscription's events in the order of `sequence`**, and skip one lower than or equal to the last you applied for that subscription. Keep that number per subscription (`data.id`), next to what it set, with one conditional write (`UPDATE ... WHERE last_sequence < $1`), never a read then a write.
 - **An event without `sequence` cannot be placed.** Do not apply its `data`: read the state now with `mesub.subscriptions.retrieve`, or ask `hasAccess`.
+- **Keep access per subscription (`data.id`), never one flag per customer.** A customer the merchant lets back before their days are over gets `access_revoked` for the old subscription and `access_granted` for the new one together, in any order. They have access while one of their subscriptions does.
 - `sequence` counts per subscription only. Two subscriptions' numbers say nothing about each other, and `created_at` is no substitute.
 
 ### `subscription.access_granted` and `subscription.access_revoked`
@@ -109,7 +113,7 @@ Sent exactly when the access a subscription grants changes (`data.access`), what
 
 ## The details
 
-`subscription.created`: `first_payment`, `{ amount, amount_received, mint, signature }`, what the subscriber's own transaction paid; null when Mesub recorded none (a period paid only in part, which the next charge collects); absent on events written before Mesub added it. Sent with or without the access events.
+`subscription.created`: `first_payment`, `{ amount, amount_received, mint, signature }`, what the subscriber's own transaction paid; null when nothing was paid at the start (a free trial, a customer let back with days left, or a period paid only in part, which the next charge collects); absent on events written before Mesub added it. Sent with or without the access events.
 
 `amount_received`, on `first_payment` and on `subscription.renewed`: what the merchant's wallet got of `amount`. Less than `amount` on a Token-2022 token with a transfer fee, the same on any other. **Book revenue from `amount_received`, not `amount`**: `amount` overstates it on a fee-bearing token. Null when Mesub could not tell, which leaves the received amount unknown on a fee-bearing token: on a token with no transfer fee it equals `amount`. Absent on events written before Mesub added it.
 
@@ -143,6 +147,8 @@ Amounts are strings, in the token's smallest unit: never read them as floats. Da
 | `out_of_retries` | The retries ran out. The customer can come back by subscribing again |
 | `retry_deadline_passed` | On Free, the last day to pay the missed period passed. The same |
 | `authority_closed` | The wallet closed the account that lets Mesub charge it, for good. It cannot come back: the customer can close it at once (`data.closable` is true) to get the deposit back |
+| `merchant` | The merchant stopped it: only they can let the customer back. `data.access` can stay true to the end of the trial or paid period |
+| `trial_over` | Resumed in the wallet after the free trial had ended. The customer can subscribe again |
 | `null`, or another | Stopped before Mesub recorded why, or a reason newer than this file: keep a default branch |
 
 A missed charge does not end access at once: read `data.access` and `data.access_until`, or ask `hasAccess`.
@@ -176,6 +182,25 @@ Sent once per period, when a subscription enters the last quarter of it and thre
 - **It is never sent for a charge that cannot happen.** A subscription in the last period of a plan with an end date has no renewal: no event, and no mail from Mesub. A reminder built on this event never reaches those customers.
 
 `@mesub/node` (0.1.0 to 0.1.7) types the event and checks its detail (`RenewalUpcomingDetail`): a `case` in the typed `switch` reads `event.detail.can_pay` directly.
+
+## A free trial
+
+Needs `@mesub/node` 0.3.0 for the types; an older one hands the three events back untyped. Select them on the endpoint.
+
+| What happens | Events, in order |
+|---|---|
+| The trial starts | `created`, `access_granted` |
+| Three days before its end (at the start on a trial of 3 days or less) | `trial_ending` |
+| It pays, at its end or on a retry | `renewed`, `trial_converted` |
+| Cancelled in the trial | `cancelled`, then `access_revoked` and `trial_not_converted` at the trial's end |
+| The merchant stops it | `stopped`, `trial_not_converted`, and `access_revoked` when the access ends |
+
+- **`subscription.stopped` with `merchant` can come twice for one stop.** The second is about another `data.id`: a checkout the customer signed just before the stop, whose payment was found after. Its `created` comes with it, and `first_payment` says what was paid. Mesub charges it no more, and access runs to `data.access_until` unless the merchant stops that one too.
+- **`subscription.created` does not mean paid.** Count payments on `subscription.renewed`, and on `detail.first_payment` of `created` when it is not null.
+- `trial_ending` replaces `renewal_upcoming` for the first charge. It is not sent when the plan ends before that charge.
+- A trial gets `trial_converted` or `trial_not_converted`, once, never both. Neither moves access: the two access events do.
+- `trial_not_converted` carries `detail.reason`: `cancelled`, `out_of_retries`, `retry_deadline_passed`, `authority_closed`, `merchant`, `plan_ended`, `plan_removed`, `plan_replaced` or `closed_elsewhere`. Keep a default branch.
+- A customer stopped then let back in has two subscriptions. To count trials, leave out the lost trial of the one `detail.previous_id` names.
 
 ## At a plan's end
 

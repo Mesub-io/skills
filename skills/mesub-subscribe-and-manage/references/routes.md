@@ -31,7 +31,7 @@ Paths are under the mount point.
 
 `reason_code` and `transaction_expires_at` are Mesub's, handed on as Mesub answered them. Code reading these answers branches on `reason_code`, never on the words of `reason`.
 
-`@mesub/react` 0.1.x works with the routes of `@mesub/node` 0.1.x: keep both at the same minor and upgrade them together.
+`@mesub/react` 0.2.x works with the routes of `@mesub/node` 0.2.0 and later. A plan with a free trial needs `@mesub/node` 0.3.0: `free-trials.md` in this folder.
 
 What the routes guarantee, so the app does not add it on top:
 

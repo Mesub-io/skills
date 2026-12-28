@@ -93,14 +93,15 @@ This skill works alone: never assume another is installed. A task outside it: na
 
 ## References
 
-- `references/widget.md`: every component, hook and provider prop, what is not exported.
-- `references/widget-screens.md`: what the window does in each case, its timings.
-- `references/theming.md`: the stylesheet, custom properties, dark mode.
+- `references/widget.md`: every component, hook and provider prop.
+- `references/widget-screens.md`: what the window does in each case.
+- `references/theming.md`: stylesheet, properties, dark mode.
 - `references/routes.md`: the widget's routes, options, answers, refusals, timings.
-- `references/server-subscribe.md`: create, the fresh transaction, submit, `transaction_expired`, unknown outcomes.
+- `references/server-subscribe.md`: create, fresh transaction, submit, unknown outcomes.
 - `references/server-manage.md`: cancel, resume, close (`closable`), refusals, payments.
 - `references/plan-token.md`: a plan's token (unverified, Token-2022), `amount_usd`.
 - `references/statuses.md`: the statuses, what each allows, `stop_reason`, blocked charges.
+- `references/free-trials.md`: trials; stopping a customer, letting them back.
 - `references/docs.md`: the docs pages behind this skill.
 - `references/kit-directory.md`: every skill, its install and docs.
 

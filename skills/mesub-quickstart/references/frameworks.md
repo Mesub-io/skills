@@ -114,7 +114,7 @@ app.use('/api/mesub', yourLogin, mesubRoutes({ client: mesub, customer }));
 
 A customer is named by exactly one of `external_id` (the app's own id for the user), `wallet` or `email`.
 
-- Use `external_id`. It does not change when the user changes wallet or email. An email is something the user can change and anyone can type: do not name a customer by it, and never gate on it.
+- Use `external_id`: why, and which id, are in `references/steps.md`, step 3. Never gate on an email: anyone can type one.
 - Use the same name in the widget routes and in every paid route. A subscription made as `{ external_id: 'u_1' }` is not found by asking about `{ email: 'a@b.c' }`.
 - When the customer is not named by email, `mesubRoutes` and `mesubRouteHandlers` take `email: (req) => req.user?.email`, so Mesub knows where that subscriber's notices go.
 - `plans: ['pro', 'team']` keeps the widget to those plans. By default it may subscribe to any plan of the project.

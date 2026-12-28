@@ -29,6 +29,8 @@
 | `paused` | `true` on a seat parked over the project's limit: nothing is charged, access runs to the end of the paid period |
 | `access_until` | When access ends unless a charge renews it, never later than the plan's end date. `null` while `access` is `false`, and for lifetime access |
 | `next_charge_at` | The next charge. `null` when a retry is pending instead, after a cancellation, and when the plan ends before it |
+| `trial_ends_at`, `trial_days` | Its free trial: when it ends or ended, and its length in days. `null` without one. Neither says that it paid |
+| `resume_until` | On `cancelled` only: until when the customer can resume, which can come before `access_until`. `null` when they no longer can |
 | `next_retry_at` | The next retry of a missed charge. `null` when the plan ends before it |
 | `retry_deadline` | On the Free tier only: until when a missed charge can be retried by hand. The plan's end when that comes first |
 | `cancelled_at` | When the customer cancelled, or `null` |
@@ -47,6 +49,7 @@ Dates are ISO 8601 strings.
 |---|---|---|
 | `none` | false | This customer never subscribed to this plan |
 | `pending` | false | Reserved, waiting for the wallet's transaction to land |
+| `trialing` | true | In a free trial: nothing paid yet, `payment_status` is `none`. The first charge is at `next_charge_at` |
 | `active` | true, false once its plan has ended, or once a block has outlasted `access_until` | Paid up |
 | `unpaid` | true, **false on the Free tier** and once its plan has ended | A charge missed. A retry is coming, unless the plan ends before it |
 | `cancelled` | true until `access_until` | The customer cancelled. The period already paid still runs |
@@ -57,7 +60,7 @@ Dates are ISO 8601 strings.
 
 What this means for a gate:
 
-- **Gate on `access`.** `status === 'active'` locks out a customer who cancelled and still has three weeks paid, and one whose payment is a day late on a tier that keeps access during retries.
+- **Gate on `access`.** `status === 'active'` locks out a customer in their free trial, one who cancelled and still has three weeks paid, and one whose payment is a day late on a tier that keeps access during retries.
 - **`status === 'active'` also lets in someone whose plan has ended.** For a few minutes after a plan's end date, `status` still reads `active` or `unpaid` while `access` is already `false`: see below.
 - **`unpaid` is not one answer.** On the paid tiers of Mesub access stays on while retries run, up to `access_until`. On the Free tier an `unpaid` subscription grants nothing. Only `access` knows which.
 - **Mesub may add a status.** Keep a default branch wherever `status` is read, and never let an unknown one grant or refuse by itself: `access` already decided.
@@ -97,13 +100,15 @@ Read it before telling a customer to top up.
 
 ## Why a subscription stopped
 
-`stop_reason` on a `stopped` one. Keep a default branch: values are added.
+`stop_reason` on a `stopped` one, `null` on the others save `merchant`, which stays once it is `cancelled` or `ended`. Keep a default branch: values are added.
 
 | `stop_reason` | What happened | What the customer can do |
 |---|---|---|
 | `out_of_retries` | Every retry of the missed payment failed | Subscribe again |
 | `retry_deadline_passed` | On the Free tier, the last day to pay the missed payment passed | Subscribe again |
 | `authority_closed` | The wallet closed the account that lets Mesub charge it, for good | Not come back on it. Close it now (`closable` is true) to get the subscription account's deposit back |
+| `merchant` | The merchant stopped it | Contact the merchant: they cannot subscribe again until the merchant lets them back |
+| `trial_over` | Resumed in the wallet after its free trial had ended | Subscribe again |
 | `null` | Stopped before Mesub recorded why | |
 
 A gate needs none of this: `access` is false. A screen words the 402 from it.

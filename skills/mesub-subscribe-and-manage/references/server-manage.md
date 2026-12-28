@@ -11,7 +11,7 @@ Each action is two calls from the server with the wallet in between. `assets/ser
 | To | Build | Confirm | It becomes |
 |---|---|---|---|
 | Stop the renewals of a running subscription | `cancel(id)` | `confirmCancel(id, { signature })` | `cancelled` |
-| Take a cancellation back before its end | `resume(id)` | `confirmResume(id, { signature })` | `active` |
+| Take a cancellation back until `resume_until` | `resume(id)` | `confirmResume(id, { signature })` | `active`, or `trialing` in a free trial |
 | Close one that is over, and return its deposit (the subscription account's) | `close(id)` | `confirmClose(id, { signature })` | `ended`, `end_reason: "closed"`. Only while `closable` is true |
 
 All six are methods of `mesub.subscriptions`, and so is the one action that needs no wallet:
@@ -70,7 +70,7 @@ Mesub waits for the chain, up to 90 seconds (`{ timeout }` in milliseconds as a 
 
 A cancellation is not an immediate stop.
 
-- A subscription that is paid up **keeps its access until the end of the period it paid for** (`access_until`), and can be resumed until then. Do not lock the customer out when they cancel: keep asking Mesub, which answers yes until that date.
+- A subscription that is paid up **keeps its access until the end of the period it paid for** (`access_until`), and can be resumed until `resume_until` (`access_until` when it is absent). Do not lock the customer out when they cancel: keep asking Mesub, which answers yes until that date.
 - Once the date has passed it reads `ended`, and closing it returns the subscription account's deposit (`costs.rent.subscription` when subscribing). The wallet's account for that token (`costs.rent.authority`) is shared by its subscriptions in that token and stays open: its deposit does not come back on Close. Until then `closable` is false and `closable_from` holds that date.
 - A subscription cancelled while `unpaid` or `stopped` has no access, and its missed period is never collected.
 - On a plan with an end date, access never runs past the plan's end, cancelled or not, and the last period is charged in full even when the plan ends inside it: the terms the customer signed say so. In that last period `next_charge_at` is `null`, and resuming a cancellation brings no charge back: it runs to `access_until`, then ends.
@@ -96,10 +96,13 @@ Thrown as a `MesubError`. `apiCode` says which. Keep a default branch: codes get
 | `apiCode` | When |
 |---|---|
 | `subscription_not_found` | No subscription of the project under that id |
-| `subscription_not_active` | `cancel`: it is not `active`, `unpaid` or `stopped` |
+| `subscription_not_active` | `cancel`: it is not `trialing`, `active`, `unpaid` or `stopped` |
 | `subscription_cancelled` | `cancel`: it was cancelled already |
 | `subscription_not_cancelled` | `resume` or `close`: nothing cancelled it |
-| `subscription_ended` | `resume`: the paid period is over. Subscribe again |
+| `subscription_ended` | `resume`: the paid period or the free trial is over. Subscribe again |
+| `stopped_by_merchant` | `resume`: the merchant stopped it. Only they can let the customer back: `free-trials.md` |
+| `subscription_stopped` | `resume`: resumed after the free trial had ended, or stopped by the merchant, then let back. Subscribe again |
+| `resume_undated` | `resume`: resumed around the end of its free trial, and Mesub does not know yet if it came in time. Ask again in a moment |
 | `plan_removed` | `resume`: its plan is gone (was `plan_deleted`, which Mesub no longer answers) |
 | `close_too_early` | `close`: its end has not passed yet. Offer Close only when `closable` is true |
 | `subscription_not_on_chain` | It is closed already |
